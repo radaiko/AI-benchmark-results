@@ -58,7 +58,7 @@ svg{display:block;width:100%;min-width:640px;height:auto}svg text{fill:var(--dim
 .heat td:first-child{text-align:left;background:none;white-space:nowrap;font-size:13px}
 .runs{border-collapse:collapse;width:100%;font-size:13px}.runs td,.runs th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
 summary{cursor:pointer;font-weight:700}a{color:var(--a)}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:8px;font-size:13px;z-index:10;white-space:pre}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:8px;font-size:13px;z-index:10;white-space:pre-line;max-width:min(340px,calc(100vw - 32px))}.help{cursor:help;border-style:dashed}
 @media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.tile b{font-size:24px}.row{grid-template-columns:22px minmax(0,1fr) 68px;row-gap:4px}.row .m,.row.head{display:none}.row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}.duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duel .label{grid-column:1/-1;order:-1}}
 </style>
 </head>
@@ -72,8 +72,8 @@ summary{cursor:pointer;font-weight:700}a{color:var(--a)}
   <h2 style="margin-top:8px">What is a harness?</h2>
   <p class="sub">The program around the model. The same model can do better or worse depending on it.</p>
   <div class="cards">
-    <div class="box"><b>◆ one-shot</b><br><span class="dim">No tools and no second try. The model gets the task and all files in one prompt and answers once with the changed files. It cannot run or test anything. This measures the model by itself. It is not based on pi or any other agent: the benchmark sends a single request itself, with no system prompt.</span></div>
-    <div class="box"><b>● pi</b><br><span class="dim">A coding agent. The model can read and edit files and run commands such as cargo over many turns, so it can test and fix its own work. There is no network or browser, and time, request and cost limits apply.</span></div>
+    <div class="box" data-harness="one-shot"><b>◆ one-shot</b><br><span class="dim">No tools and no second try. The model gets the task and all files in one prompt and answers once with the changed files. It cannot run or test anything. This measures the model by itself. It is not based on pi or any other agent: the benchmark sends a single request itself, with no system prompt.</span></div>
+    <div class="box" data-harness="pi"><b>● pi</b><br><span class="dim">A coding agent. The model can read and edit files and run commands such as cargo over many turns, so it can test and fix its own work. There is no network or browser, and time, request and cost limits apply.</span></div>
   </div>
 </section>
 <nav><div class="wrap" style="padding-bottom:0" id="tabs"></div></nav>
@@ -103,9 +103,14 @@ function configs(list, tasks) {
 }
 const title = c => `${c.model} · ${c.harness} · ${c.effort}`;
 
+function harnessChip(name) {
+  const about = document.querySelector(`[data-harness="${name}"] .dim`)?.textContent;
+  return about ? `<span class="chip help" data-tip="${esc(about)}">${esc(name)}</span>` : `<span class="chip">${esc(name)}</span>`;
+}
+
 function row(c, rank, chips) {
   return `<div class="row ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
-    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(c.model)}</span> ${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(c.model)}</span> ${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
     <div class="score"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
     <span class="m" title="runs passed">${c.passed}/${c.list.length}</span><span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
     <span class="m" title="quality">${num(c.quality, 0)}</span><span class="m" title="cost per run">${money(c)}</span><span class="m" title="time per run">${num(c.secs, 0, "s")}</span>
@@ -115,7 +120,7 @@ function row(c, rank, chips) {
 function board(all) {
   const head = `<div class="row head"><span></span><span>Model</span><span>Pass rate</span><span class="m">Runs</span><span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
   let rank = 0;
-  const rows = all.map(c => row(c, c.full ? ++rank : "–", [c.harness, c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])]));
+  const rows = all.map(c => row(c, c.full ? ++rank : "–", [c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])]));
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
   return `<p class="sub">Ranked by pass rate once every task has 3 runs.</p><div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>`;
 }
