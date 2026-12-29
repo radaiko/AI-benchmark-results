@@ -12,9 +12,10 @@
   --a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{max-width:2200px;margin:0 auto;padding:0 clamp(16px,3vw,48px) 64px}
+.wrap{padding:0 clamp(16px,3vw,48px) 64px}
 .duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
-@media (min-width:1500px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section{display:flex;flex-direction:column}.duo>section>.box{flex:1}}
+@media (min-width:1500px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section{display:flex;flex-direction:column}.duo>section>.box{flex:1}.duo>section:last-child{grid-column:1/-1}}
+@media (min-width:2400px){.duo{grid-template-columns:repeat(3,minmax(0,1fr))}.duo>section:last-child{grid-column:auto}}
 header{background:radial-gradient(900px 340px at 12% -10%,#338ced66,transparent 70%),radial-gradient(800px 320px at 88% 0,#8b5cf655,transparent 70%),radial-gradient(600px 260px at 55% 110%,#e7662433,transparent 70%);padding:48px 0 24px}
 h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:0 0 8px;letter-spacing:-.03em;font-weight:850}
 h1 span{background:linear-gradient(90deg,#338ced,#8b5cf6 55%,#e76624);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -146,8 +147,8 @@ function versus(all, tasks) {
 
 function map(all) {
   const list = all.filter(c => axis === "secs" || !c.local);
-  const page = Math.min(document.documentElement.clientWidth, 2200), inner = page - 2 * Math.min(48, Math.max(16, page * .03));
-  const W = Math.max(640, Math.round((innerWidth >= 1500 ? (inner - 24) / 2 : inner) - 38)), H = innerWidth >= 1500 ? 530 : 420, L = 56, R = 24, T = 24, Bm = 46;
+  const page = document.documentElement.clientWidth, cols = innerWidth >= 2400 ? 3 : innerWidth >= 1500 ? 2 : 1, inner = page - 2 * Math.min(48, Math.max(16, page * .03));
+  const W = Math.max(640, Math.round((inner - 24 * (cols - 1)) / cols - 38)), H = innerWidth >= 1500 ? 530 : 420, L = 56, R = 24, T = 24, Bm = 46;
   const max = Math.max(...list.map(c => c[axis]), 1e-9) * 1.1;
   const x = v => L + (W - L - R) * v / max, y = v => T + (H - T - Bm) * (1 - v / 100);
   const used = [];
@@ -196,8 +197,8 @@ function render() {
   document.getElementById("main").innerHTML = !all.length ? `<p class="dim">No scored runs yet.</p>` + table() :
     `<h2>Leaderboard</h2><p class="sub">Ranked by pass rate. A configuration is ranked once every task has 3 runs.</p>${cards(all)}
      <div class="duo"><section><h2>Head to head</h2><p class="sub">Pick any two.</p>${versus(all, tasks)}</section>
-     <section><h2>Speed and value</h2><p class="sub">What you get for the time or money.</p>${map(all)}</section></div>
-     <h2>Where they break</h2><p class="sub">Runs passed per task. Darker is better.</p>${heat(all, tasks)}${table()}`;
+     <section><h2>Speed and value</h2><p class="sub">What you get for the time or money.</p>${map(all)}</section>
+     <section><h2>Where they break</h2><p class="sub">Runs passed per task. Darker is better.</p>${heat(all, tasks)}</section></div>${table()}`;
 }
 
 let width = innerWidth;
