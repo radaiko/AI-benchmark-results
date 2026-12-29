@@ -31,7 +31,7 @@ button,select{font:inherit;color:inherit;background:var(--card);border:1px solid
 button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 select{width:100%;min-width:0;border-radius:10px}
 .board{padding:6px 14px 12px}
-.row{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(140px,3fr) repeat(8,minmax(52px,.5fr)) 68px;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(140px,3fr) repeat(10,minmax(50px,.5fr)) 68px;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
 .row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
 .who{overflow-wrap:anywhere}.name{font-weight:700;margin-right:4px}
 .score{display:flex;align-items:center;gap:10px}.score .bar{flex:1}.score b{min-width:44px;text-align:right}
@@ -91,15 +91,17 @@ function configs(list, tasks) {
       passed: l.filter(r => r.status === "passed").length,
       pass: over(r => r.status === "passed" ? 100 : 0), tests: over(r => 100 * r.tests_passed / r.tests_total),
       levels: LEVELS.map(v => mean(per.filter(t => t[0].level === v).map(t => mean(t.map(r => r.status === "passed" ? 100 : 0))))),
+      score: over(r => r.status === "passed" ? 100 - 10 * Math.min(1, Math.max(0, r.requests - 1) / 79) : 0),
+      requests: over(r => r.requests), output: Math.max(...l.map(r => r.limit_output)), context: Math.max(...l.map(r => r.context_window)),
       quality: over(r => r.quality), cost: over(r => r.cost_usd), secs: over(r => r.wall_secs),
       full: tasks.every(t => (by[t]?.length ?? 0) >= 3) };
-  }).sort((a, b) => b.full - a.full || b.pass - a.pass || b.tests - a.tests || a.secs - b.secs);
+  }).sort((a, b) => b.full - a.full || b.score - a.score || b.tests - a.tests || a.secs - b.secs);
 }
 const title = c => `${c.model} · ${c.harness} · ${c.effort}`;
 
 const HARNESS = {
   "one-shot": "No tools and no second try. The model gets the task and all files in one prompt and answers once with the changed files. It cannot run or test anything. This measures the model by itself. It is not based on pi or any other agent: the benchmark sends a single request itself, with no system prompt.",
-  pi: "A coding agent. The model can read and edit files and run commands such as cargo over many turns, so it can test and fix its own work. There is no network or browser, and time, request and cost limits apply.",
+  pi: "A coding agent. The model can read and edit files and run commands such as cargo over many turns, so it can test and fix its own work. There is no network or browser, with limits of 80 requests and 30 minutes per run.",
 };
 
 function harnessChip(name) {
@@ -107,21 +109,24 @@ function harnessChip(name) {
   return about ? `<span class="chip help" data-tip="${esc(about)}">${esc(name)}</span>` : `<span class="chip">${esc(name)}</span>`;
 }
 
-function row(c, rank, chips) {
+const tokens = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + "M" : Math.round(n / 1000) + "k";
+const sizeChip = (label, n, about) => `<span class="chip help" data-tip="${esc(`${about}\n${n.toLocaleString("en")} tokens`)}">${label} ${tokens(n)}</span>`;
+
+function row(c, rank, chips, output) {
   return `<div class="row ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
-    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(c.model)}</span> ${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(c.model)}</span> ${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together.")}${sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div>
     <div class="score"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
-    <span class="m" title="runs passed">${c.passed}/${c.list.length}</span>${c.levels.map((v, i) => `<span class="m" title="pass rate on ${LEVELS[i]} tasks">${num(v, 0, "%")}</span>`).join("")}<span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
+    <span class="m" title="score"><b>${num(c.score, 1)}</b></span><span class="m" title="model requests per run">${num(c.requests, 1)}</span><span class="m" title="runs passed">${c.passed}/${c.list.length}</span>${c.levels.map((v, i) => `<span class="m" title="pass rate on ${LEVELS[i]} tasks">${num(v, 0, "%")}</span>`).join("")}<span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
     <span class="m" title="quality">${num(c.quality, 0)}</span><span class="m" title="cost per run">${money(c)}</span><span class="m" title="time per run">${num(c.secs, 0, "s")}</span>
     <span class="pick">${["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("")}</span></div>`;
 }
 
 function board(all) {
-  const head = `<div class="row head"><span></span><span>Model</span><span>Pass rate</span><span class="m">Runs</span>${LEVELS.map(l => `<span class="m">${cap(l)}</span>`).join("")}<span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
+  const head = `<div class="row head"><span></span><span>Model</span><span>Pass rate</span><span class="m">Score</span><span class="m">Requests</span><span class="m">Runs</span>${LEVELS.map(l => `<span class="m">${cap(l)}</span>`).join("")}<span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
   let rank = 0;
-  const rows = all.map(c => row(c, c.full ? ++rank : "–", [c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])]));
+  const rows = all.map(c => row(c, c.full ? ++rank : "–", [c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], c.output));
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
-  return `<p class="sub">Ranked by pass rate once every task has 3 runs.</p><div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>`;
+  return `<p class="sub">Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used (one-shot always uses one). A failed run scores 0.</p><div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>`;
 }
 
 function duel(label, a, b, fmt, { max, low = false } = {}) {
@@ -139,6 +144,8 @@ function versus(all, tasks) {
   const shared = tasks.filter(t => A.by[t] && B.by[t]);
   const [a, b] = [A, B].map(c => configs(c.list.filter(r => shared.includes(r.task)), shared)[0]);
   const body = shared.length ? duel("Pass rate", a.pass, b.pass, v => num(v, 0, "%"), { max: 100 }) +
+    duel("Score", a.score, b.score, v => num(v, 1), { max: 100 }) +
+    duel("Requests per run (less is better)", a.requests, b.requests, v => num(v, 1), { low: true }) +
     duel("Hidden tests", a.tests, b.tests, v => num(v, 0, "%"), { max: 100 }) +
     duel("Quality score", a.quality, b.quality, v => num(v, 1)) +
     duel("Time per run (less is better)", a.secs, b.secs, v => num(v, 0, " s"), { low: true }) +
@@ -188,8 +195,8 @@ function heat(all, tasks) {
 
 function table() {
   return `<details class="box" style="margin-top:40px"><summary>All ${runs.length} runs</summary><p><a href="data/runs.json">Download the data (JSON)</a></p><div class="scroll"><table class="runs">
-    <tr><th>Started (UTC)</th><th>Model</th><th>Served model</th><th>Harness</th><th>Task</th><th>Status</th><th>Failure</th><th>Tests</th></tr>${[...runs].reverse().map(r =>
-    `<tr><td>${esc(r.started_at)}</td><td>${esc(r.model)}</td><td>${esc(r.real_model)} ${esc(r.quantization)}</td><td>${esc(r.harness)} ${esc(r.harness_version)}</td><td>${esc(r.task)}${r.current ? "" : " (old version)"}</td><td>${esc(r.status)}</td><td>${esc(r.failure)}</td><td>${r.tests_passed}/${r.tests_total}</td></tr>`).join("")}</table></div></details>`;
+    <tr><th>Started (UTC)</th><th>Model</th><th>Served model</th><th>Harness</th><th>Task</th><th>Status</th><th>Failure</th><th>Tests</th><th>Requests</th><th>Limits</th></tr>${[...runs].reverse().map(r =>
+    `<tr><td>${esc(r.started_at)}</td><td>${esc(r.model)}</td><td>${esc(r.real_model)} ${esc(r.quantization)}</td><td>${esc(r.harness)} ${esc(r.harness_version)}</td><td>${esc(r.task)}${r.current ? "" : " (old version)"}</td><td>${esc(r.status)}</td><td>${esc(r.failure)}</td><td>${r.tests_passed}/${r.tests_total}</td><td>${r.requests}</td><td>${r.limit_requests} req · ${r.limit_seconds / 60} min · ${Math.round(r.limit_output / 1000)}k</td></tr>`).join("")}</table></div></details>`;
 }
 
 function render() {
