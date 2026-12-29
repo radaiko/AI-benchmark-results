@@ -72,7 +72,7 @@ summary{cursor:pointer;font-weight:700}a{color:var(--a)}
   <h2 style="margin-top:8px">What is a harness?</h2>
   <p class="sub">The program around the model. The same model can do better or worse depending on it.</p>
   <div class="cards">
-    <div class="box"><b>◆ one-shot</b><br><span class="dim">No tools and no second try. The model gets the task and all files in one prompt and answers once with the changed files. It cannot run or test anything. This measures the model by itself.</span></div>
+    <div class="box"><b>◆ one-shot</b><br><span class="dim">No tools and no second try. The model gets the task and all files in one prompt and answers once with the changed files. It cannot run or test anything. This measures the model by itself. It is not based on pi or any other agent: the benchmark sends a single request itself, with no system prompt.</span></div>
     <div class="box"><b>● pi</b><br><span class="dim">A coding agent. The model can read and edit files and run commands such as cargo over many turns, so it can test and fix its own work. There is no network or browser, and time, request and cost limits apply.</span></div>
   </div>
 </section>
