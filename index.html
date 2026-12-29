@@ -30,7 +30,7 @@ nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 85%
 button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 select{width:100%;min-width:0;border-radius:10px}
-.views{margin:8px 0}.board{padding:6px 14px 12px}
+.board{padding:6px 14px 12px}
 .row{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(140px,3fr) repeat(5,minmax(58px,.5fr)) 68px;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
 .row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
 .who{overflow-wrap:anywhere}.name{font-weight:700;margin-right:4px}
@@ -85,7 +85,7 @@ const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
 const group = (a, f) => a.reduce((m, x) => ((m[f(x)] ??= []).push(x), m), {});
 const num = (v, d = 0, u = "") => v === null ? "–" : v.toFixed(d) + u;
 const money = c => c.local ? "local" : "$" + num(c.cost, 4);
-let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", view = "model", expanded = false;
+let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false;
 const TOP = 10;
 
 // Averages are per task first, so a task with more trials does not weigh more.
@@ -103,50 +103,21 @@ function configs(list, tasks) {
 }
 const title = c => `${c.model} · ${c.harness} · ${c.effort}`;
 
-// The same model at another effort is still the same model.
-const modelKey = c => `${c.list[0].real_model}|${c.list[0].quantization}`;
-const baseName = c => c.effort !== "default" && c.model.endsWith("-" + c.effort) ? c.model.slice(0, -c.effort.length - 1) : c.model;
-
-// `all` is sorted best first, so the first entry of a group is its best.
-const bestPerModel = all => Object.values(group(all, modelKey)).map(l => l[0]).sort((a, b) => all.indexOf(a) - all.indexOf(b));
-
-// Harnesses are only comparable on the same models, so only models that every harness has finished count.
-function byHarness(all) {
-  const full = all.filter(c => c.full), harnesses = [...new Set(full.map(c => c.harness))];
-  const shared = [...new Set(full.map(modelKey))].filter(m => harnesses.every(h => full.some(c => c.harness === h && modelKey(c) === m)));
-  return { shared: shared.map(m => baseName(full.find(c => modelKey(c) === m))), rows: !shared.length ? [] : harnesses.map(h => {
-    const picks = shared.map(m => full.find(c => c.harness === h && modelKey(c) === m));
-    const over = k => mean(picks.map(c => c[k]).filter(v => v !== null));
-    return { harness: h, pass: over("pass"), tests: over("tests"), quality: over("quality"), cost: over("cost"), secs: over("secs"),
-      local: picks.every(c => c.local), passed: picks.reduce((n, c) => n + c.passed, 0), runs: picks.reduce((n, c) => n + c.list.length, 0) };
-  }).sort((a, b) => b.pass - a.pass || b.tests - a.tests || a.secs - b.secs) };
-}
-
-function row(c, rank, name, chips, buttons) {
-  return `<div class="row ${buttons && pick.A === c.id ? "isA" : buttons && pick.B === c.id ? "isB" : ""}">
-    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(name)}</span> ${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+function row(c, rank, chips) {
+  return `<div class="row ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
+    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(c.model)}</span> ${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
     <div class="score"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
-    <span class="m" title="runs passed">${c.passed}/${c.runs ?? c.list.length}</span><span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
+    <span class="m" title="runs passed">${c.passed}/${c.list.length}</span><span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
     <span class="m" title="quality">${num(c.quality, 0)}</span><span class="m" title="cost per run">${money(c)}</span><span class="m" title="time per run">${num(c.secs, 0, "s")}</span>
-    <span class="pick">${buttons ? ["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("") : ""}</span></div>`;
+    <span class="pick">${["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("")}</span></div>`;
 }
 
 function board(all) {
-  const head = `<div class="row head"><span></span><span>${view === "harness" ? "Harness" : "Model"}</span><span>Pass rate</span><span class="m">Runs</span><span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
-  let rank = 0, rows, note;
-  if (view === "harness") {
-    const h = byHarness(all);
-    note = h.shared.length ? `Average over the models every harness has finished: ${h.shared.join(", ")}.` : "No model has been finished in every harness yet.";
-    rows = h.rows.map(c => row(c, ++rank, c.harness, [], false));
-  } else {
-    const list = view === "model" ? bestPerModel(all) : all;
-    note = (view === "model" ? "Each model with its best harness and effort." : "Every model, harness and effort.") + " Ranked by pass rate once every task has 3 runs.";
-    rows = list.map(c => row(c, c.full ? ++rank : "–", view === "model" ? baseName(c) : c.model,
-      [c.harness, c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], true));
-  }
+  const head = `<div class="row head"><span></span><span>Model</span><span>Pass rate</span><span class="m">Runs</span><span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
+  let rank = 0;
+  const rows = all.map(c => row(c, c.full ? ++rank : "–", [c.harness, c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])]));
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
-  return `<div class="views">${[["model", "By model"], ["harness", "By harness"], ["all", "All"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join(" ")}</div>
-    <p class="sub">${esc(note)}</p>${rows.length ? `<div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>` : ""}`;
+  return `<p class="sub">Ranked by pass rate once every task has 3 runs.</p><div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>`;
 }
 
 function duel(label, a, b, fmt, { max, low = false } = {}) {
@@ -238,7 +209,6 @@ document.addEventListener("click", e => {
   const d = e.target.closest("button")?.dataset;
   if (!d) return;
   if (d.mode) mode = d.mode;
-  if (d.view) { view = d.view; expanded = false; }
   if (d.more) expanded = !expanded;
   if (d.axis) axis = d.axis;
   if (d.pick) { const other = d.pick === "A" ? "B" : "A"; if (pick[other] === d.id) pick[other] = pick[d.pick]; pick[d.pick] = d.id; }
