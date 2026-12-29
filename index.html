@@ -114,7 +114,7 @@ const sizeChip = (label, n, about) => `<span class="chip help" data-tip="${esc(`
 
 function row(c, rank, chips, output) {
   return `<div class="row ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
-    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(c.model)}</span> ${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together.")}${sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div>
+    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(c.effort !== "default" && c.model.endsWith("-" + c.effort) ? c.model.slice(0, -c.effort.length - 1) : c.model)}</span> ${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together.")}${sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div>
     <div class="score"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
     <span class="m" title="score"><b>${num(c.score, 1)}</b></span><span class="m" title="model requests per run">${num(c.requests, 1)}</span><span class="m" title="runs passed">${c.passed}/${c.list.length}</span>${c.levels.map((v, i) => `<span class="m" title="pass rate on ${LEVELS[i]} tasks">${num(v, 0, "%")}</span>`).join("")}<span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
     <span class="m" title="quality">${num(c.quality, 0)}</span><span class="m" title="cost per run">${money(c)}</span><span class="m" title="time per run">${num(c.secs, 0, "s")}</span>
@@ -124,7 +124,7 @@ function row(c, rank, chips, output) {
 function board(all) {
   const head = `<div class="row head"><span></span><span>Model</span><span>Pass rate</span><span class="m">Score</span><span class="m">Requests</span><span class="m">Runs</span>${LEVELS.map(l => `<span class="m">${cap(l)}</span>`).join("")}<span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
   let rank = 0;
-  const rows = all.map(c => row(c, c.full ? ++rank : "–", [c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], c.output));
+  const rows = all.map(c => row(c, c.full ? ++rank : "–", ["effort " + c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], c.output));
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
   return `<p class="sub">Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used (one-shot always uses one). A failed run scores 0.</p><div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>`;
 }
@@ -243,7 +243,7 @@ document.addEventListener("pointerdown", showTip);
 
 fetch("data/runs.json", { cache: "no-cache" }).then(r => r.json()).then(data => {
   runs = data;
-  document.getElementById("tiles").innerHTML = [[runs.length, "runs"], [new Set(runs.map(r => r.model)).size, "models"],
+  document.getElementById("tiles").innerHTML = [[runs.length, "runs"], [new Set(runs.map(r => `${r.real_model}|${r.quantization}`)).size, "models"],
     [new Set(runs.map(r => r.task)).size, "tasks"], [runs.map(r => r.started_at).sort().at(-1)?.slice(0, 10) ?? "–", "latest run"]]
     .map(([v, l]) => `<div class="box tile"><b>${esc(v)}</b><span class="dim">${l}</span></div>`).join("");
   render();
