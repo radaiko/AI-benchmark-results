@@ -30,23 +30,19 @@ nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 85%
 button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
 button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 select{width:100%;min-width:0;border-radius:10px}
-.card{position:relative;transition:transform .15s,box-shadow .15s}
-.card:hover{transform:translateY(-3px);box-shadow:0 10px 30px #0003}
-.card.isA{border-color:var(--a);box-shadow:0 0 0 1px var(--a),0 8px 32px color-mix(in srgb,var(--a) 30%,transparent)}
-.card.isB{border-color:var(--b);box-shadow:0 0 0 1px var(--b),0 8px 32px color-mix(in srgb,var(--b) 30%,transparent)}
-.rank{position:absolute;right:16px;top:8px;font-size:44px;font-weight:850;opacity:.16}
-.name{font-weight:700;overflow-wrap:anywhere;padding-right:48px}
-.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;margin:4px 4px 0 0;color:var(--dim)}
-.big{font-size:52px;font-weight:850;letter-spacing:-.03em;line-height:1.1;margin-top:8px}
-.big small{font-size:14px;font-weight:400;color:var(--dim);letter-spacing:0;margin-left:8px}
+.views{margin:8px 0}.board{padding:6px 14px 12px}
+.row{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(140px,3fr) repeat(5,minmax(58px,.5fr)) 68px;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+.row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
+.who{overflow-wrap:anywhere}.name{font-weight:700;margin-right:4px}
+.score{display:flex;align-items:center;gap:10px}.score .bar{flex:1}.score b{min-width:44px;text-align:right}
+.row.isA{box-shadow:inset 3px 0 var(--a)}.row.isB{box-shadow:inset 3px 0 var(--b)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11px;margin-right:2px;color:var(--dim)}
 .bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px;background:var(--other);animation:grow .8s cubic-bezier(.2,.8,.2,1)}
 .isA .bar i{background:var(--a)}.isB .bar i{background:var(--b)}
 @keyframes grow{from{width:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 0;font-size:12px;color:var(--dim)}
-.stats b{display:block;font-size:15px;color:var(--ink)}
-.pick{display:flex;gap:8px}.pick button{font-size:12px;padding:2px 12px}
+.pick{display:flex;gap:4px}.pick button{font-size:12px;padding:1px 10px}
 .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:16px}
 .vs select:first-child{border:2px solid var(--a)}.vs select:last-child{border:2px solid var(--b)}
 .duel{display:grid;grid-template-columns:1fr minmax(110px,190px) 1fr;gap:12px;align-items:center;padding:7px 0}
@@ -63,7 +59,7 @@ svg{display:block;width:100%;min-width:640px;height:auto}svg text{fill:var(--dim
 .runs{border-collapse:collapse;width:100%;font-size:13px}.runs td,.runs th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
 summary{cursor:pointer;font-weight:700}a{color:var(--a)}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:8px;font-size:13px;z-index:10;white-space:pre}
-@media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.tile b{font-size:24px}.duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duel .label{grid-column:1/-1;order:-1}}
+@media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.tile b{font-size:24px}.row{grid-template-columns:22px minmax(0,1fr) 68px;row-gap:4px}.row .m,.row.head{display:none}.row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}.duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duel .label{grid-column:1/-1;order:-1}}
 </style>
 </head>
 <body>
@@ -89,7 +85,8 @@ const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
 const group = (a, f) => a.reduce((m, x) => ((m[f(x)] ??= []).push(x), m), {});
 const num = (v, d = 0, u = "") => v === null ? "–" : v.toFixed(d) + u;
 const money = c => c.local ? "local" : "$" + num(c.cost, 4);
-let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs";
+let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", view = "model", expanded = false;
+const TOP = 10;
 
 // Averages are per task first, so a task with more trials does not weigh more.
 function configs(list, tasks) {
@@ -106,16 +103,50 @@ function configs(list, tasks) {
 }
 const title = c => `${c.model} · ${c.harness} · ${c.effort}`;
 
-function cards(all) {
-  let rank = 0;
-  return `<div class="cards">${all.map(c => `<article class="box card ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
-    <div class="rank">${c.full ? "#" + ++rank : ""}</div><div class="name">${esc(c.model)}</div>
-    <span class="chip">${esc(c.harness)}</span><span class="chip">effort ${esc(c.effort)}</span>${c.local ? '<span class="chip">local</span>' : ""}${c.full ? "" : '<span class="chip">⚠ partial, not ranked</span>'}
-    <div class="big">${num(c.pass, 0, "%")}<small>pass rate · ${c.passed}/${c.list.length} runs</small></div>
-    <div class="bar"><i style="width:${c.pass}%"></i></div>
-    <div class="stats"><div><b>${num(c.tests, 0, "%")}</b>tests</div><div><b>${num(c.quality, 0)}</b>quality</div><div><b>${money(c)}</b>per run</div><div><b>${num(c.secs, 0, "s")}</b>per run</div></div>
-    <div class="pick"><button data-pick="A" data-id="${esc(c.id)}" aria-pressed="${pick.A === c.id}">Compare as A</button><button data-pick="B" data-id="${esc(c.id)}" aria-pressed="${pick.B === c.id}">as B</button></div>
-  </article>`).join("")}</div>`;
+// The same model at another effort is still the same model.
+const modelKey = c => `${c.list[0].real_model}|${c.list[0].quantization}`;
+const baseName = c => c.effort !== "default" && c.model.endsWith("-" + c.effort) ? c.model.slice(0, -c.effort.length - 1) : c.model;
+
+// `all` is sorted best first, so the first entry of a group is its best.
+const bestPerModel = all => Object.values(group(all, modelKey)).map(l => l[0]).sort((a, b) => all.indexOf(a) - all.indexOf(b));
+
+// Harnesses are only comparable on the same models, so only models that every harness has finished count.
+function byHarness(all) {
+  const full = all.filter(c => c.full), harnesses = [...new Set(full.map(c => c.harness))];
+  const shared = [...new Set(full.map(modelKey))].filter(m => harnesses.every(h => full.some(c => c.harness === h && modelKey(c) === m)));
+  return { shared: shared.map(m => baseName(full.find(c => modelKey(c) === m))), rows: !shared.length ? [] : harnesses.map(h => {
+    const picks = shared.map(m => full.find(c => c.harness === h && modelKey(c) === m));
+    const over = k => mean(picks.map(c => c[k]).filter(v => v !== null));
+    return { harness: h, pass: over("pass"), tests: over("tests"), quality: over("quality"), cost: over("cost"), secs: over("secs"),
+      local: picks.every(c => c.local), passed: picks.reduce((n, c) => n + c.passed, 0), runs: picks.reduce((n, c) => n + c.list.length, 0) };
+  }).sort((a, b) => b.pass - a.pass || b.tests - a.tests || a.secs - b.secs) };
+}
+
+function row(c, rank, name, chips, buttons) {
+  return `<div class="row ${buttons && pick.A === c.id ? "isA" : buttons && pick.B === c.id ? "isB" : ""}">
+    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(name)}</span> ${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+    <div class="score"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
+    <span class="m" title="runs passed">${c.passed}/${c.runs ?? c.list.length}</span><span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
+    <span class="m" title="quality">${num(c.quality, 0)}</span><span class="m" title="cost per run">${money(c)}</span><span class="m" title="time per run">${num(c.secs, 0, "s")}</span>
+    <span class="pick">${buttons ? ["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("") : ""}</span></div>`;
+}
+
+function board(all) {
+  const head = `<div class="row head"><span></span><span>${view === "harness" ? "Harness" : "Model"}</span><span>Pass rate</span><span class="m">Runs</span><span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
+  let rank = 0, rows, note;
+  if (view === "harness") {
+    const h = byHarness(all);
+    note = h.shared.length ? `Average over the models every harness has finished: ${h.shared.join(", ")}.` : "No model has been finished in every harness yet.";
+    rows = h.rows.map(c => row(c, ++rank, c.harness, [], false));
+  } else {
+    const list = view === "model" ? bestPerModel(all) : all;
+    note = (view === "model" ? "Each model with its best harness and effort." : "Every model, harness and effort.") + " Ranked by pass rate once every task has 3 runs.";
+    rows = list.map(c => row(c, c.full ? ++rank : "–", view === "model" ? baseName(c) : c.model,
+      [c.harness, c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], true));
+  }
+  const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
+  return `<div class="views">${[["model", "By model"], ["harness", "By harness"], ["all", "All"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join(" ")}</div>
+    <p class="sub">${esc(note)}</p>${rows.length ? `<div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>` : ""}`;
 }
 
 function duel(label, a, b, fmt, { max, low = false } = {}) {
@@ -195,7 +226,7 @@ function render() {
     pick.B = (all.find(c => c.id !== pick.A && c.model !== all.find(x => x.id === pick.A).model) ?? all.find(c => c.id !== pick.A))?.id;
   document.getElementById("tabs").innerHTML = ["Rust", "UI"].map(m => `<button data-mode="${m}" aria-pressed="${m === mode}">${m}</button>`).join(" ") + `<div style="height:0"></div>`;
   document.getElementById("main").innerHTML = !all.length ? `<p class="dim">No scored runs yet.</p>` + table() :
-    `<h2>Leaderboard</h2><p class="sub">Ranked by pass rate. A configuration is ranked once every task has 3 runs.</p>${cards(all)}
+    `<h2>Leaderboard</h2>${board(all)}
      <div class="duo"><section><h2>Head to head</h2><p class="sub">Pick any two.</p>${versus(all, tasks)}</section>
      <section><h2>Speed and value</h2><p class="sub">What you get for the time or money.</p>${map(all)}</section>
      <section><h2>Where they break</h2><p class="sub">Runs passed per task. Darker is better.</p>${heat(all, tasks)}</section></div>${table()}`;
@@ -207,6 +238,8 @@ document.addEventListener("click", e => {
   const d = e.target.closest("button")?.dataset;
   if (!d) return;
   if (d.mode) mode = d.mode;
+  if (d.view) { view = d.view; expanded = false; }
+  if (d.more) expanded = !expanded;
   if (d.axis) axis = d.axis;
   if (d.pick) { const other = d.pick === "A" ? "B" : "A"; if (pick[other] === d.id) pick[other] = pick[d.pick]; pick[d.pick] = d.id; }
   render();
