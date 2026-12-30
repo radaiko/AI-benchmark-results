@@ -42,6 +42,15 @@ select{width:100%;min-width:0;border-radius:10px}
 .isA .bar i{background:var(--a)}.isB .bar i{background:var(--b)}
 @keyframes grow{from{width:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.views{display:flex;gap:4px;margin-bottom:10px}
+.row.sum .m{font-size:13px}.row.sum .m small{display:block;font-size:11px;color:var(--dim)}
+.row.sub-row{background:color-mix(in srgb,var(--track) 55%,transparent);font-size:13px}.row.sub-row .who{padding-left:14px}.row.sub-row .name{font-weight:500}
+.more{font-size:11px;padding:0 9px;margin-right:4px}
+.spread{position:relative;flex:1;height:14px;margin:0 6px;background:linear-gradient(var(--track),var(--track)) center/100% 4px no-repeat}
+.spread i{position:absolute;top:4px;height:6px;border-radius:3px;background:var(--other);opacity:.45}
+.spread s{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.spread s.shot{border-radius:1px;transform:rotate(45deg)}.spread s.part{background:var(--other)}.spread s.isA{background:var(--a)}.spread s.isB{background:var(--b)}
+.row.sum .score b{min-width:72px}
 .pick{display:flex;gap:4px}.pick button{font-size:12px;padding:1px 10px}
 .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:16px}
 .vs select:first-child{border:2px solid var(--a)}.vs select:last-child{border:2px solid var(--b)}
@@ -59,7 +68,9 @@ svg{display:block;width:100%;min-width:640px;height:auto}svg text{fill:var(--dim
 .runs{border-collapse:collapse;width:100%;font-size:13px}.runs td,.runs th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
 summary{cursor:pointer;font-weight:700}a{color:var(--a)}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:8px;font-size:13px;z-index:10;white-space:pre-line;max-width:min(340px,calc(100vw - 32px))}.help{cursor:help;border-style:dashed}
-@media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.tile b{font-size:24px}.row{grid-template-columns:22px minmax(0,1fr) 68px;row-gap:4px}.row .m,.row.head{display:none}.row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}.duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duel .label{grid-column:1/-1;order:-1}}
+@media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.tile b{font-size:24px}.duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duel .label{grid-column:1/-1;order:-1}}
+/* Too narrow for all the columns: name and pass rate only. */
+@media (max-width:1150px){.row{grid-template-columns:22px minmax(0,1fr) 68px;row-gap:4px}.row .m,.row.head{display:none}.row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}}
 </style>
 </head>
 <body>
@@ -78,7 +89,8 @@ const group = (a, f) => a.reduce((m, x) => ((m[f(x)] ??= []).push(x), m), {});
 const num = (v, d = 0, u = "") => v === null ? "–" : v.toFixed(d) + u;
 const money = c => c.local ? "local" : "$" + num(c.cost, 4);
 const LEVELS = ["easy", "medium", "hard"], cap = l => l[0].toUpperCase() + l.slice(1);
-let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false;
+let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false, view = "compact";
+const open = new Set();
 const TOP = 10;
 
 // Averages are per task first, so a task with more trials does not weigh more.
@@ -97,6 +109,8 @@ function configs(list, tasks) {
       full: tasks.every(t => (by[t]?.length ?? 0) >= 3) };
   }).sort((a, b) => b.full - a.full || b.score - a.score || b.tests - a.tests || a.secs - b.secs);
 }
+// The model without the effort suffix some configurations carry in their id.
+const base = c => c.effort !== "default" && c.model.endsWith("-" + c.effort) ? c.model.slice(0, -c.effort.length - 1) : c.model;
 const title = c => `${c.model}${c.knownAs ? ` (${c.knownAs})` : ""} · ${c.harness} · ${c.effort}`;
 
 const HARNESS = {
@@ -112,24 +126,69 @@ function harnessChip(name) {
 const tokens = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + "M" : Math.round(n / 1000) + "k";
 const sizeChip = (label, n, about) => `<span class="chip help" data-tip="${esc(`${about}\n${n.toLocaleString("en")} tokens`)}">${label} ${tokens(n)}</span>`;
 
-function row(c, rank, chips, output) {
-  return `<div class="row ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
-    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(c.effort !== "default" && c.model.endsWith("-" + c.effort) ? c.model.slice(0, -c.effort.length - 1) : c.model)}</span> ${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together.")}${sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div>
+// A variant under its model's line only names what sets it apart.
+function row(c, rank, chips, output, extra = "") {
+  return `<div class="row ${extra} ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
+    <b class="pos">${rank}</b><div class="who">${extra ? "" : `<span class="name">${esc(base(c))}</span> `}${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${extra ? "" : sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together.") + sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div>
     <div class="score"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
     <span class="m" title="score"><b>${num(c.score, 1)}</b></span><span class="m" title="model requests per run">${num(c.requests, 1)}</span><span class="m" title="runs passed">${c.passed}/${c.list.length}</span>${c.levels.map((v, i) => `<span class="m" title="pass rate on ${LEVELS[i]} tasks">${num(v, 0, "%")}</span>`).join("")}<span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
     <span class="m" title="quality">${num(c.quality, 0)}</span><span class="m" title="cost per run">${money(c)}</span><span class="m" title="time per run">${num(c.secs, 0, "s")}</span>
     <span class="pick">${["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("")}</span></div>`;
 }
 
+const chipsOf = c => [...(c.knownAs ? [c.knownAs] : []), "effort " + c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])];
+
+// "low–high" over a model's configurations, or one value when they agree.
+function range(values, fmt, unit = "") {
+  const v = values.filter(x => x !== null);
+  if (!v.length) return "–";
+  const lo = fmt(Math.min(...v)), hi = fmt(Math.max(...v));
+  return (lo === hi ? lo : `${lo}–<wbr>${hi}`) + unit;
+}
+
+// One mark per configuration on a 0–100% track. Marks in the same place share a tooltip.
+function spread(list) {
+  const at = group(list, c => Math.round(c.pass));
+  const values = list.map(c => c.pass), lo = Math.min(...values), hi = Math.max(...values);
+  const marks = Object.entries(at).map(([v, l]) => {
+    const tip = l.map(c => `${c.harness} · ${c.effort}: ${num(c.pass, 0, "%")} passed, score ${num(c.score, 1)}${c.full ? "" : " (partial)"}`).join("\n");
+    const kind = [l.every(c => c.harness === "one-shot") ? "shot" : "", l.some(c => c.full) ? "" : "part", l.some(c => c.id === pick.A) ? "isA" : l.some(c => c.id === pick.B) ? "isB" : ""].join(" ");
+    return `<s class="${kind}" style="left:${v}%" data-tip="${esc(tip)}"></s>`;
+  }).join("");
+  return `<div class="score"><div class="spread"><i style="left:${lo}%;width:${hi - lo}%"></i>${marks}</div><b>${range(values, v => v.toFixed(0), "%")}</b></div>`;
+}
+
+// One line for a model: the spread over its configurations, ranked by the best one.
+function summary(name, list, rank) {
+  const best = list[0], isOpen = open.has(name), all = f => list.map(f);
+  const paid = list.filter(c => !c.local);
+  const chips = [...(best.knownAs ? [best.knownAs] : []), ...(list.every(c => c.local) ? ["local"] : []), ...(best.full ? [] : ["partial"])];
+  return `<div class="row sum">
+    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(name)}</span> <button class="more" data-open="${esc(name)}" aria-expanded="${isOpen}">${isOpen ? "▾" : "▸"} ${list.length} variants</button>${[...new Set(all(c => c.harness))].map(harnessChip).join("")}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${sizeChip("in", Math.max(...all(c => c.context)), "Context window: how many tokens the model can read, prompt and history together.")}${sizeChip("out", Math.max(...all(c => c.output)), "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div>
+    ${spread(list)}
+    <span class="m" title="best score, then the spread"><b>${num(best.score, 1)}</b><small>${range(all(c => c.score), v => v.toFixed(0))}</small></span><span class="m" title="model requests per run">${range(all(c => c.requests), v => v.toFixed(1))}</span><span class="m" title="runs passed">${list.reduce((n, c) => n + c.passed, 0)}/${list.reduce((n, c) => n + c.list.length, 0)}</span>${LEVELS.map((l, i) => `<span class="m" title="pass rate on ${l} tasks">${range(all(c => c.levels[i]), v => v.toFixed(0), "%")}</span>`).join("")}<span class="m" title="hidden tests passed">${range(all(c => c.tests), v => v.toFixed(0), "%")}</span>
+    <span class="m" title="quality">${range(all(c => c.quality), v => v.toFixed(0))}</span><span class="m" title="cost per run">${paid.length ? range(paid.map(c => c.cost), v => "$" + v.toFixed(3)) : "local"}</span><span class="m" title="time per run">${range(all(c => c.secs), v => v.toFixed(0), "s")}</span>
+    <span></span></div>`;
+}
+
 function board(all) {
   const head = `<div class="row head"><span></span><span>Model</span><span>Pass rate</span><span class="m">Score</span><span class="m">Requests</span><span class="m">Runs</span>${LEVELS.map(l => `<span class="m">${cap(l)}</span>`).join("")}<span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
+  // configs() sorts best first, so a model's first configuration is its best and sets its place.
+  const entries = view === "compact" ? Object.entries(group(all, base)).map(([name, list]) => ({ name, list })).sort((a, b) => all.indexOf(a.list[0]) - all.indexOf(b.list[0]))
+    : all.map(c => ({ name: base(c), list: [c] }));
   let rank = 0;
-  const rows = all.map(c => row(c, c.full ? ++rank : "–", [...(c.knownAs ? [c.knownAs] : []), "effort " + c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], c.output));
+  const rows = entries.map(({ name, list }) => {
+    const c = list[0], pos = c.full ? ++rank : "–";
+    if (list.length === 1) return row(c, pos, chipsOf(c), c.output);
+    return summary(name, list, pos) + (open.has(name) ? list.map(v => row(v, "", ["effort " + v.effort, ...(v.full ? [] : ["partial"])], v.output, "sub-row")).join("") : "");
+  });
   const shown = expanded ? rows : rows.slice(0, TOP);
-  // A line between the ranked configurations and the ones still missing runs.
+  // A line between the ranked entries and the ones still missing runs.
   if (rank < shown.length) shown.splice(rank, 0, `<div class="divider">Not ranked yet · fewer than 3 runs on some tasks</div>`);
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
-  return `<p class="sub">Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used (one-shot always uses one). A failed run scores 0.</p><div class="box board">${head}${shown.join("")}${more}</div>`;
+  const views = `<div class="views">${[["compact", "Compact"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</div>`;
+  const about = view === "compact" ? "One line per model, placed by its best configuration (harness and effort). Ranges and marks show the spread over all of them: ● agent harness, ◆ one-shot, grey = runs still missing. Open a model to see each one. " : "";
+  return `<p class="sub">${about}Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used (one-shot always uses one). A failed run scores 0.</p>${views}<div class="box board">${head}${shown.join("")}${more}</div>`;
 }
 
 function duel(label, a, b, fmt, { max, low = false } = {}) {
@@ -241,6 +300,8 @@ document.addEventListener("click", e => {
   if (d.mode) mode = d.mode;
   if (d.more) expanded = !expanded;
   if (d.axis) axis = d.axis;
+  if (d.view) view = d.view;
+  if (d.open) open.has(d.open) ? open.delete(d.open) : open.add(d.open);
   if (d.pick) { const other = d.pick === "A" ? "B" : "A"; if (pick[other] === d.id) pick[other] = pick[d.pick]; pick[d.pick] = d.id; }
   render();
 });
