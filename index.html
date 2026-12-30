@@ -21,7 +21,7 @@ header .facts{color:#e6f6f4}
 h2{font-size:17px;margin:56px 0 4px;letter-spacing:-.01em}
 h3{font-size:13px;margin:24px 0 4px}
 .dim{color:var(--dim)}.sub,.facts{margin:0 0 16px;color:var(--dim);font-size:13px}.facts{margin:0}
-main>.sub:first-child{margin-top:20px}.basis{margin:0 0 4px;font-size:13px;color:var(--dim)}
+main>.sub:first-child{margin-top:20px}.views{margin-top:20px}
 a{color:var(--accent)}
 nav{position:sticky;top:0;z-index:5;background:var(--band)}
 button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -30,7 +30,7 @@ button,select{font:inherit;color:inherit;background:none;border:0;padding:0;curs
 nav .seg button{color:#e6f6f4;padding:8px 0 7px;min-width:36px}nav .seg button:hover,nav .seg button[aria-pressed=true]{color:#fff}nav .seg button[aria-pressed=true]{border-bottom-color:#fff}
 .views{margin:16px 0 4px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-.line{display:grid;grid-template-columns:22px minmax(200px,2fr) minmax(150px,1.4fr) 64px minmax(110px,1fr) minmax(110px,1fr) 84px;gap:16px;align-items:center;padding:12px 0}
+.line{display:grid;grid-template-columns:22px minmax(200px,2fr) minmax(150px,1.4fr) 64px minmax(110px,1fr) minmax(110px,1fr) 96px;gap:16px;align-items:center;padding:12px 0}
 .entry{border-top:1px solid var(--line)}.board>:last-child{border-bottom:1px solid var(--line)}
 .head{font-size:12px;color:var(--dim);padding:6px 0}
 .pos{color:var(--dim);font-weight:400}.who{overflow-wrap:anywhere;min-width:0}.name{display:block;font-weight:700;font-size:16px}
@@ -45,9 +45,9 @@ nav .seg button{color:#e6f6f4;padding:8px 0 7px;min-width:36px}nav .seg button:h
 .chev{display:inline-block;width:6px;height:6px;margin:0 2px 0 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .more[aria-expanded=true] .chev{transform:translateY(1px) rotate(225deg)}
 .detail{padding:0 0 12px 38px}.variant{border-top:1px solid var(--line);padding:4px 0 8px}
-.variant .line{margin-left:-38px;padding:8px 0}.variant .name{font-size:14px}
+.variant .line{margin-left:-38px;padding:8px 0}.variant .name{font-size:14px}.variant.own{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:10px}.variant.own>.pick{flex:none;max-width:96px}
 .stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;font-size:13px}.stats dt{color:var(--dim);font-size:12px}.stats dd{margin:0;font-variant-numeric:tabular-nums}
-.pick{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;color:var(--dim)}.pick button{min-width:44px;height:28px;padding:0 8px;border:1px solid var(--accent);border-radius:4px;color:var(--accent)}
+.pick{display:flex;flex-wrap:wrap;justify-content:flex-end;justify-self:end;gap:4px;font-size:12px;color:var(--dim)}.pick>span{width:100%;text-align:right}.pick button{min-width:44px;height:28px;padding:0 8px;border:1px solid var(--accent);border-radius:4px;color:var(--accent)}
 .pick button[aria-pressed=true]{background:var(--accent);color:var(--page);font-weight:700}
 .under{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;margin:10px 0 0;font-size:13px;color:var(--dim)}.under .marks{display:inline-flex;vertical-align:-2px;margin-right:4px}.under .marks i{width:11px;height:11px}
 .link{color:var(--accent);font-weight:700;min-height:28px}
@@ -84,7 +84,7 @@ details{margin-top:56px}summary{cursor:pointer;font-weight:600}
   .line{grid-template-columns:22px repeat(3,minmax(0,1fr));gap:8px 12px;align-items:start}.head{display:none}
   .line>.who{grid-column:2/4}.line>.more{grid-column:4;grid-row:1}.line>.marks{grid-column:2/-1;grid-row:2}
   .line>.pass{grid-column:2;grid-row:3;text-align:left}.line>.meter{grid-column:4;grid-row:3}.line>.pass+.meter{grid-column:3}.line em{display:block}
-  .detail{padding-left:34px}.variant .line{margin-left:-34px}.variant .line>.who{grid-column:2/-1}}
+  .detail{padding-left:34px}.variant .line{margin-left:-34px}.variant .line>.who{grid-column:2/3}.variant .line>.pick{grid-column:3/-1;grid-row:1}.variant.own{flex-direction:column;align-items:stretch;gap:8px}.variant.own>.pick{max-width:none}}
 @media (max-width:600px){
   h1 span{margin-left:0;display:block}
   .vs{grid-template-columns:minmax(0,1fr);gap:4px}.vs label:first-child{grid-column:1}.vs select{padding:4px 0}
@@ -190,16 +190,15 @@ function numbers(c, max) {
   return `<span class="pass"><em>${term("Pass rate")}</em> ${num(c.pass, 0, "%")}<small>score ${num(c.score, 1)}</small></span>${meter("Cost/run", "cost", c.local ? "local" : price(c.cost), c.local ? null : c.cost)}${meter("Time/run", "secs", num(c.secs, 0, " s"), c.secs)}`;
 }
 
-function variant(c, tasks, max) {
+function variant(c, tasks, max, own) {
   const stat = (name, html, label = term(name)) => `<div><dt>${label}</dt><dd>${html}</dd></div>`;
   const size = (label, about, n) => stat(label, `${tokens(n)}`, `<span class="term" data-tip="${esc(`${about}\n${n.toLocaleString("en")} tokens`)}">${label}</span>`);
-  return `<div class="variant"><div class="line"><span></span><div class="who"><span class="name">effort ${esc(c.effort)}</span>${c.full ? "" : `<span class="note">${help("partial")}</span>`}
-      <span class="pick">Compare on the ${[["A", "left"], ["B", "right"]].map(([k, side]) => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare on the ${side}">${side}</button>`).join("")}</span></div>
-    ${marks(c, tasks)}${numbers(c, max)}<span></span></div>
-    <dl class="stats">${stat("Score", num(c.score, 1))}${stat("Requests", num(c.requests, 1))}${c.levels.map((v, i) => stat(cap(LEVELS[i]), num(v, 0, "%"))).join("")}${stat("Tests", num(c.tests, 0, "%"))}${stat("Quality", num(c.quality, 0))}${size("Context", CONTEXT, c.context)}${size("Max reply", OUTPUT, c.output)}</dl></div>`;
+  const compare = `<div class="pick"><span>Compare</span>${[["A", "left"], ["B", "right"]].map(([k, side]) => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare on the ${side}">${side}</button>`).join("")}</div>`;
+  const stats = `<dl class="stats">${stat("Score", num(c.score, 1))}${stat("Requests", num(c.requests, 1))}${c.levels.map((v, i) => stat(cap(LEVELS[i]), num(v, 0, "%"))).join("")}${stat("Tests", num(c.tests, 0, "%"))}${stat("Quality", num(c.quality, 0))}${size("Context", CONTEXT, c.context)}${size("Max reply", OUTPUT, c.output)}</dl>`;
+  if (own) return `<div class="variant own">${stats}${compare}</div>`;
+  return `<div class="variant"><div class="line"><span></span><div class="who"><span class="name">effort ${esc(c.effort)}</span>${c.full ? "" : `<span class="note">${help("partial")}</span>`}</div>
+    ${marks(c, tasks)}${numbers(c, max)}${compare}</div>${stats}</div>`;
 }
-
-// One line per model (its best variant), or per variant in the full view.
 function entry(key, list, rank, tasks, max) {
   const best = list[0], isOpen = open.has(key);
   const note = [...(view === "compact" && list.length > 1 ? [`best of ${list.length}: effort ${best.effort}`] : [`effort ${best.effort}`]),
@@ -207,40 +206,11 @@ function entry(key, list, rank, tasks, max) {
   return `<div class="entry"><div class="line"><b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(base(best))}">${esc(nameOf(best))}</span><span class="note">${note.map(help).join(" · ")}</span></div>
     ${marks(best, tasks)}${numbers(best, max)}
     <button class="more" data-open="${esc(key)}" aria-expanded="${isOpen}">${list.length > 1 ? `${list.length} variants` : "Details"}<i class="chev"></i></button></div>
-    ${isOpen ? `<div class="detail">${list.map(c => variant(c, tasks, max)).join("")}</div>` : ""}</div>`;
+    ${isOpen ? `<div class="detail">${list.map((c, i) => variant(c, tasks, max, !i)).join("")}</div>` : ""}</div>`;
 }
 
 const entriesOf = all => view === "compact" ? Object.entries(group(all, base)).map(([key, list]) => ({ key, list })).sort((a, b) => all.indexOf(a.list[0]) - all.indexOf(b.list[0]))
   : all.map(c => ({ key: c.id, list: [c] }));
-
-// The answer in one or two sentences, from the ranked models' best variants.
-function verdict(all) {
-  const bests = Object.values(group(all, base)).map(l => l[0]);
-  const open = bests.filter(c => !c.full && c.pass > 99.999).map(c => nameOf(c).replace(/ \d{4}$/, ""));
-  const text = ranked(all);
-  if (!open.length) return text;
-  return text.replace(/^Only /, "Of the ranked models, only ") + ` ${open.join(" and ")} also passed every run so far, but ${open.length > 1 ? "have" : "has"} not finished all tasks.`;
-}
-
-function ranked(all) {
-  const top = Object.values(group(all, base)).map(l => l[0]).filter(c => c.full);
-  if (!top.length) return "No model has finished every task three times yet.";
-  const perfect = top.filter(c => c.pass > 99.999);
-  const full = c => nameOf(c).replace(/ \d{4}$/, "");
-  const nick = c => { const first = full(c).split(" ")[0]; return top.filter(x => full(x).startsWith(first + " ")).length === 1 ? first : full(c); };
-  const spend = c => c.local ? "on local hardware" : `for ${price(c.cost)} a run`;
-  if (!perfect.length) {
-    const lead = [...top].sort((a, b) => b.pass - a.pass)[0];
-    return `${full(lead)} leads with a ${num(lead.pass, 0, "%")} pass rate, ${spend(lead)}.`;
-  }
-  if (perfect.length === 1) return `Only ${full(perfect[0])} passes every run, ${spend(perfect[0])} in ${num(perfect[0].secs, 0, " seconds")}.`;
-  const who = perfect.length === 2 ? `${full(perfect[0])} and ${full(perfect[1])} both` : `${perfect.length} models`;
-  const cheap = perfect.filter(c => !c.local).sort((a, b) => a.cost - b.cost)[0], fast = [...perfect].sort((a, b) => a.secs - b.secs)[0];
-  const tail = !cheap ? `${nick(fast)} is fastest at ${num(fast.secs, 0, " s")} a run.`
-    : cheap === fast ? `${nick(cheap)} is both cheapest and fastest.`
-    : `${nick(cheap)} is cheaper (${price(cheap.cost)} a run), ${nick(fast)} is faster (${num(fast.secs, 0, " s")}).`;
-  return `${who} pass every run. ${perfect.length > 2 ? tail.replace("cheaper", "the cheapest paid one").replace("faster", "the fastest") : tail}`;
-}
 
 function board(all, tasks) {
   const entries = entriesOf(all), one = [...new Set(runs.map(r => r.harness))];
@@ -308,6 +278,12 @@ function map(all) {
   // A label goes beside its own point, in the first spot that covers no point and no other label.
   // If it has to move further away, a line leads back to the point.
   const at = list.map(c => ({ c, px: x(c[axis]), py: y(c.pass) }));
+  at.forEach((p, i) => at.slice(0, i).forEach(q => {
+    const dx = p.px - q.px, dy = p.py - q.py;
+    if (Math.hypot(dx, dy) >= 14) return;
+    const half = (Math.sqrt(196 - dy * dy) - Math.abs(dx)) / 2, side = dx < 0 ? -1 : 1;
+    p.px += side * half; q.px -= side * half;
+  }));
   const taken = at.map(p => [p.px - 10, p.py - 10, p.px + 10, p.py + 10]);
   const free = b => b[0] >= L && b[2] <= W && b[1] >= 2 && b[3] <= H - Bm &&
     !taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
@@ -376,7 +352,7 @@ function render() {
   const about = mode !== "CRUST-bench" ? "" : `<p class="sub">Six projects from <a href="https://github.com/anirudhkhatry/CRUST-bench">CRUST-bench</a>: rewrite a C library in safe Rust. As in the original, the model can see the tests. Easy, medium and hard follow the size of the C code.</p>`;
   const views = `<span class="seg">${[["compact", "Best per model"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</span>`;
   document.getElementById("main").innerHTML = !all.length ? about + `<p class="dim">No scored runs yet.</p>` + table() :
-    `<p class="verdict">${esc(verdict(all))}</p><p class="basis">Each model at its best effort setting.</p>${about}<h2 class="sr">Leaderboard</h2><div class="views">${views}</div>${board(all, tasks)}
+    `${about}<h2 class="sr">Leaderboard</h2><div class="views">${views}</div>${board(all, tasks)}
      <div class="duo"><section id="h2h"><h2>Head to head</h2><p class="sub">The better value is bold.</p>${versus(all, tasks)}</section>
      <section><h2>Speed and value</h2><p class="sub">Pass rate against what a run takes.</p>${map(all)}</section>
      <section><h2>Where they break</h2><p class="sub">Numbers are runs passed out of runs, shown where not every run passed.</p>${heat(all, tasks)}</section></div>${table()}`;
