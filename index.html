@@ -344,7 +344,7 @@ function map(all) {
   const key = !narrow ? "" : `<ol class="key">${list.map((c, i) => `<li><b>${i + 1}</b><span>${esc(short(c, all))}</span><span>${num(c.pass, 0, "%")} · ${axis === "secs" ? num(c.secs, 0, " s") : money(c)}</span></li>`).join("")}</ol>`;
   return `<span class="seg"><button data-axis="secs" aria-pressed="${axis === "secs"}">Time</button><button data-axis="cost" aria-pressed="${axis === "cost"}">Cost</button></span>
     <p class="sub">Up and left is better. Hollow points still miss runs${low ? `. Axis starts at ${low}%` : ""}${axis === "cost" ? ". Local models are left out" : ""}.</p>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass rate against ${axis === "secs" ? "time" : "cost"} per run">${grid}${points}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${axis === "secs" ? "time" : "API cost"} per run</text></svg>${key}`;
+    <svg class="plot" data-x="${(L + W - R) / 2}" data-y="${(T + H - Bm) / 2}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass rate against ${axis === "secs" ? "time" : "cost"} per run">${grid}${points}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${axis === "secs" ? "time" : "API cost"} per run</text></svg>${key}`;
 }
 
 const CHECK = `<svg class="ok" viewBox="0 0 12 12" role="img" aria-label="all passed"><path d="M2 6.5l2.6 2.6L10 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
@@ -375,6 +375,29 @@ function table() {
 const MODES = ["Rust", "UI", "CRUST-bench"];
 const modeOf = r => r.category === "crust-bench" ? "CRUST-bench" : r.category.startsWith("ui-") ? "UI" : "Rust";
 
+// The points start in the middle of the plot and spread out to their places,
+// once for each chart, when it comes on screen. Labels follow as they arrive.
+let burstDone, burstWait;
+function burst() {
+  burstWait?.disconnect();
+  const plot = document.querySelector(".plot"), chart = `${mode} ${axis}`;
+  if (!plot || chart === burstDone || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const moves = [...plot.querySelectorAll("circle")].map(dot => dot.animate(
+    [{ transform: `translate(${plot.dataset.x - dot.getAttribute("cx")}px, ${plot.dataset.y - dot.getAttribute("cy")}px)` }, { transform: "none" }],
+    { duration: 2000, easing: "cubic-bezier(.45,0,.15,1)", fill: "backwards" }));
+  moves.push(...[...plot.querySelectorAll("g > text, g > path")].map(label => label.animate(
+    [{ opacity: 0 }, { opacity: getComputedStyle(label).opacity }],
+    { duration: 500, delay: 1500, fill: "backwards" })));
+  // Held at the start until seen, so the points never jump back to the middle.
+  moves.forEach(m => m.pause());
+  burstWait = new IntersectionObserver(([seen], observer) => {
+    if (!seen.isIntersecting) return;
+    observer.disconnect();
+    burstDone = chart;
+    moves.forEach(m => m.play());
+  }, { threshold: .5 });
+  burstWait.observe(plot);
+}
 function render() {
   const list = runs.filter(r => r.current && (r.status === "passed" || r.status === "failed") && modeOf(r) === mode);
   const level = t => LEVELS.indexOf(list.find(r => r.task === t).level);
@@ -395,6 +418,7 @@ function render() {
   for (const el of document.querySelectorAll("#main .term, #main .help")) el.tabIndex = 0;
   const state = new URLSearchParams({ tab: mode, view, a: pick.A ?? "", b: pick.B ?? "" });
   history.replaceState(null, "", "#" + state);
+  burst();
 }
 
 // Draws the page again and puts the keyboard back where it was.
