@@ -87,7 +87,7 @@ function configs(list, tasks) {
     const by = group(l, r => r.task), per = Object.values(by);
     const over = f => mean(per.map(t => mean(t.map(f).filter(v => v !== null))).filter(v => v !== null));
     const [model, harness, effort] = id.split("|");
-    return { id, model, harness, effort, by, list: l, local: l[0].kind === "local",
+    return { id, model, harness, effort, by, list: l, local: l[0].kind === "local", knownAs: l[0].known_as,
       passed: l.filter(r => r.status === "passed").length,
       pass: over(r => r.status === "passed" ? 100 : 0), tests: over(r => 100 * r.tests_passed / r.tests_total),
       levels: LEVELS.map(v => mean(per.filter(t => t[0].level === v).map(t => mean(t.map(r => r.status === "passed" ? 100 : 0))))),
@@ -97,7 +97,7 @@ function configs(list, tasks) {
       full: tasks.every(t => (by[t]?.length ?? 0) >= 3) };
   }).sort((a, b) => b.full - a.full || b.score - a.score || b.tests - a.tests || a.secs - b.secs);
 }
-const title = c => `${c.model} · ${c.harness} · ${c.effort}`;
+const title = c => `${c.model}${c.knownAs ? ` (${c.knownAs})` : ""} · ${c.harness} · ${c.effort}`;
 
 const HARNESS = {
   "one-shot": "No tools and no second try. The model gets the task and all files in one prompt and answers once with the changed files. It cannot run or test anything. This measures the model by itself. It is not based on pi or any other agent: the benchmark sends a single request itself, with no system prompt.",
@@ -124,7 +124,7 @@ function row(c, rank, chips, output) {
 function board(all) {
   const head = `<div class="row head"><span></span><span>Model</span><span>Pass rate</span><span class="m">Score</span><span class="m">Requests</span><span class="m">Runs</span>${LEVELS.map(l => `<span class="m">${cap(l)}</span>`).join("")}<span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
   let rank = 0;
-  const rows = all.map(c => row(c, c.full ? ++rank : "–", ["effort " + c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], c.output));
+  const rows = all.map(c => row(c, c.full ? ++rank : "–", [...(c.knownAs ? [c.knownAs] : []), "effort " + c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], c.output));
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
   return `<p class="sub">Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used (one-shot always uses one). A failed run scores 0.</p><div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>`;
 }
