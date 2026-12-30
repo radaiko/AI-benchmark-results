@@ -50,7 +50,7 @@ select{width:100%;min-width:0;border-radius:10px}
 .spread{position:relative;flex:1;height:14px;margin:0 6px;background:linear-gradient(var(--track),var(--track)) center/100% 4px no-repeat}
 .spread i{position:absolute;top:4px;height:6px;border-radius:3px;background:var(--other);opacity:.45}
 .spread s{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
-.spread s.shot{border-radius:1px;transform:rotate(45deg)}.spread s.part{background:var(--other)}.spread s.isA{background:var(--a)}.spread s.isB{background:var(--b)}
+.spread s.part{background:var(--other)}.spread s.isA{background:var(--a)}.spread s.isB{background:var(--b)}
 .row.sum .score b{min-width:72px}
 .pick{display:flex;gap:4px}.pick button{font-size:12px;padding:1px 10px}
 .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:16px}
@@ -124,7 +124,6 @@ const nameOf = c => NAMES[base(c)] ?? base(c);
 const title = c => `${nameOf(c)}${c.knownAs ? ` (${c.knownAs})` : ""} · ${c.harness} · ${c.effort}`;
 
 const HARNESS = {
-  "one-shot": "No tools and no second try. The model gets the task and all files in one prompt and answers once with the changed files. It cannot run or test anything. This measures the model by itself. It is not based on pi or any other agent: the benchmark sends a single request itself, with no system prompt.",
   pi: "A coding agent. The model can read and edit files and run commands such as cargo over many turns, so it can test and fix its own work. There is no network or browser, with limits of 80 requests and 30 minutes per run.",
 };
 
@@ -136,7 +135,7 @@ const QUALITY = {
 const TIPS = {
   "Pass rate": "Share of runs that passed every hidden test. Each task counts the same, however often it was run. Higher is better.",
   Score: "A passed run scores 100, minus up to 10 the more of its 80 requests it used. A failed run scores 0. Averaged over the tasks. Sets the rank. Higher is better.",
-  Requests: "How often the model was called in one run, on average. An agent calls it once per step, one-shot exactly once. The limit is 80. Lower is better.",
+  Requests: "How often the model was called in one run, on average. An agent calls it once per step. The limit is 80. Lower is better.",
   Easy: "Pass rate on the easy tasks. Higher is better.",
   Medium: "Pass rate on the medium tasks. Higher is better.",
   Hard: "Pass rate on the hard tasks. Higher is better.",
@@ -189,7 +188,7 @@ function spread(list) {
   const values = list.map(c => c.pass), lo = Math.min(...values), hi = Math.max(...values);
   const marks = Object.entries(at).map(([v, l]) => {
     const tip = l.map(c => `${c.harness} · ${c.effort}: ${num(c.pass, 0, "%")} passed (${c.passed} of ${c.list.length} runs), score ${num(c.score, 1)}${c.full ? "" : " (partial)"}`).join("\n");
-    const kind = [l.every(c => c.harness === "one-shot") ? "shot" : "", l.some(c => c.full) ? "" : "part", l.some(c => c.id === pick.A) ? "isA" : l.some(c => c.id === pick.B) ? "isB" : ""].join(" ");
+    const kind = [l.some(c => c.full) ? "" : "part", l.some(c => c.id === pick.A) ? "isA" : l.some(c => c.id === pick.B) ? "isB" : ""].join(" ");
     return `<s class="${kind}" style="left:${v}%" data-tip="${esc(tip)}"></s>`;
   }).join("");
   return `<div class="score"><div class="spread"><i style="left:${lo}%;width:${hi - lo}%"></i>${marks}</div><b>${range(values, v => v.toFixed(0), "%")}</b></div>`;
@@ -225,8 +224,8 @@ function board(all) {
   if (rank < shown.length) shown.splice(rank, 0, `<div class="divider">Not ranked yet · fewer than 3 runs on some tasks</div>`);
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
   const views = `<div class="views">${[["compact", "Compact"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</div>`;
-  const about = view === "compact" ? "One line per model, placed by its best configuration (harness and effort). Ranges and marks show the spread over all of them: ● agent harness, ◆ one-shot, grey = runs still missing. Open a model to see each one. " : "";
-  return `<p class="sub">${about}Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used (one-shot always uses one). A failed run scores 0.</p>${views}<div class="box board">${head}${shown.join("")}${more}</div>`;
+  const about = view === "compact" ? "One line per model, placed by its best configuration (harness and effort). Ranges and marks show the spread over all of them; a grey mark means runs are still missing. Open a model to see each one. " : "";
+  return `<p class="sub">${about}Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used. A failed run scores 0.</p>${views}<div class="box board">${head}${shown.join("")}${more}</div>`;
 }
 
 function duel(label, a, b, fmt, { max, low = false, about } = {}) {
@@ -281,7 +280,7 @@ function map(all) {
     const spot = spots.find(o => free(o.box)) || spots[px > W / 2 ? 1 : 0];
     taken.push(spot.box);
     const lead = spot.dy ? `<path d="M${px} ${py}L${spot.tx} ${py + spot.dy}" stroke="var(--dim)" opacity=".5" fill="none"/>` : "";
-    const shape = c.harness === "one-shot" ? `<path d="M${px} ${py - 9}l9 9-9 9-9-9z"` : `<circle cx="${px}" cy="${py}" r="8"`;
+    const shape = `<circle cx="${px}" cy="${py}" r="8"`;
     const tip = `${title(c)}\n${num(c.pass, 0, "%")} passed · ${num(c.secs, 0, " s")} · ${money(c)}`;
     return `<g data-tip="${esc(tip)}" opacity="${c.full ? 1 : .55}">${lead}<circle cx="${px}" cy="${py}" r="18" fill="transparent"/>${shape} fill="${col}" stroke="var(--card)" stroke-width="2"/>
       <text x="${spot.tx}" y="${py + spot.dy + 4}" text-anchor="${spot.anchor}">${esc(label)}</text></g>`;
@@ -289,7 +288,7 @@ function map(all) {
   const grid = [0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("") +
     [0, .25, .5, .75, 1].map(f => `<text x="${x(max * f)}" y="${H - 24}" text-anchor="middle">${axis === "secs" ? (max * f).toFixed(0) + " s" : "$" + (max * f).toFixed(4)}</text>`).join("");
   return `<div class="box chart"><button data-axis="secs" aria-pressed="${axis === "secs"}">vs time</button> <button data-axis="cost" aria-pressed="${axis === "cost"}">vs cost</button>
-    <span class="dim">&nbsp;Up and left is better. ◆ one-shot · ● agent harness · faded = partial · blue and orange are the two compared${axis === "cost" ? " · local models are left out" : ""}</span>
+    <span class="dim">&nbsp;Up and left is better. faded = partial · blue and orange are the two compared${axis === "cost" ? " · local models are left out" : ""}</span>
     <div class="scroll"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass rate against ${axis === "secs" ? "time" : "cost"} per run">${grid}${points}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${axis === "secs" ? "time" : "API cost"} per run</text></svg></div></div>`;
 }
 
