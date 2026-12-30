@@ -45,7 +45,7 @@ nav .seg button{color:#eef3e2;padding:8px 0 7px;min-width:36px}nav .seg button:h
 .chev{display:inline-block;width:6px;height:6px;margin:0 2px 0 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .more[aria-expanded=true] .chev{transform:translateY(1px) rotate(225deg)}
 .detail{padding:0 0 4px 38px}.variant{border-top:1px solid var(--line);padding:0 0 6px}
-.variant .line{margin-left:-38px;padding:6px 0 2px}.variant .name{font-size:14px}.folded>.line>.more{grid-column:-2/-1;grid-row:1}
+.variant .line{margin-left:-38px;padding:6px 0 2px}.variant .name{font-size:14px}.entry>.line{cursor:pointer}.entry>.line:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}.folded>.line>.more{grid-column:-2/-1;grid-row:1}
 nav{view-transition-name:tabs}::view-transition-group(*){animation-duration:.35s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}.foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;min-height:26px}.foot>.pick{margin-left:auto}.variant>.foot:first-child{padding-top:6px}
 .stats{display:flex;flex-wrap:wrap;gap:2px 20px;margin:0;font-size:13px}.stats div{display:flex;align-items:baseline;gap:5px}.stats dt{color:var(--dim);font-size:12px}.stats dd{margin:0;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .pick{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dim)}.pick>span{margin-right:2px}.pick button{min-width:44px;height:24px;padding:0 8px;border:1px solid var(--accent);border-radius:4px;color:var(--accent)}
@@ -550,7 +550,11 @@ function unfold(key) {
 }
 document.addEventListener("click", e => {
   const d = e.target.closest("button")?.dataset, before = { ...pick };
-  if (!d) return;
+  if (!d) {
+    const line = e.target.closest(".entry > .line");
+    if (line && !e.target.closest(".term, .help, a") && !String(getSelection())) unfold(line.parentElement.dataset.key);
+    return;
+  }
   if (d.jump) return document.getElementById(d.jump).scrollIntoView({ behavior: "smooth" });
   if (d.mode) mode = d.mode;
   if (d.more) expanded = !expanded;
