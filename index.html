@@ -32,7 +32,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:v
 select{width:100%;min-width:0;border-radius:10px}
 .board{padding:6px 14px 12px}
 .row{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(140px,3fr) repeat(10,minmax(50px,.5fr)) 68px;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
-.row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0 4px;font-size:12px;color:var(--dim)}.divider::before,.divider::after{content:"";flex:1;border-top:2px solid var(--dim);opacity:.5}.row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
 .who{overflow-wrap:anywhere}.name{font-weight:700;margin-right:4px}
 .score{display:flex;align-items:center;gap:10px}.score .bar{flex:1}.score b{min-width:44px;text-align:right}
 .row.isA{box-shadow:inset 3px 0 var(--a)}.row.isB{box-shadow:inset 3px 0 var(--b)}
@@ -125,8 +125,11 @@ function board(all) {
   const head = `<div class="row head"><span></span><span>Model</span><span>Pass rate</span><span class="m">Score</span><span class="m">Requests</span><span class="m">Runs</span>${LEVELS.map(l => `<span class="m">${cap(l)}</span>`).join("")}<span class="m">Tests</span><span class="m">Quality</span><span class="m">Cost/run</span><span class="m">Time/run</span><span></span></div>`;
   let rank = 0;
   const rows = all.map(c => row(c, c.full ? ++rank : "–", [...(c.knownAs ? [c.knownAs] : []), "effort " + c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])], c.output));
+  const shown = expanded ? rows : rows.slice(0, TOP);
+  // A line between the ranked configurations and the ones still missing runs.
+  if (rank < shown.length) shown.splice(rank, 0, `<div class="divider">Not ranked yet · fewer than 3 runs on some tasks</div>`);
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
-  return `<p class="sub">Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used (one-shot always uses one). A failed run scores 0.</p><div class="box board">${head}${(expanded ? rows : rows.slice(0, TOP)).join("")}${more}</div>`;
+  return `<p class="sub">Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used (one-shot always uses one). A failed run scores 0.</p><div class="box board">${head}${shown.join("")}${more}</div>`;
 }
 
 function duel(label, a, b, fmt, { max, low = false } = {}) {
