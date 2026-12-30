@@ -31,9 +31,9 @@ button,select{font:inherit;color:inherit;background:var(--card);border:1px solid
 button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 select{width:100%;min-width:0;border-radius:10px}
 .board{padding:6px 14px 12px}
-.row{display:grid;grid-template-columns:28px minmax(0,2fr) minmax(140px,3fr) repeat(10,minmax(50px,.5fr)) 68px;gap:12px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:28px minmax(300px,3fr) minmax(150px,2fr) repeat(10,minmax(46px,.5fr)) 68px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
 .divider{display:flex;align-items:center;gap:12px;margin:22px 0 4px;font-size:12px;color:var(--dim)}.divider::before,.divider::after{content:"";flex:1;border-top:2px solid var(--dim);opacity:.5}.row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
-.who{overflow-wrap:anywhere}.name{font-weight:700;margin-right:4px}
+.who{overflow-wrap:anywhere}.name{display:block;font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:2px}.chips>*{margin:0}
 .score{display:flex;align-items:center;gap:10px}.score .bar{flex:1}.score b{min-width:44px;text-align:right}
 .row.isA{box-shadow:inset 3px 0 var(--a)}.row.isB{box-shadow:inset 3px 0 var(--b)}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11px;margin-right:2px;color:var(--dim)}
@@ -45,7 +45,7 @@ select{width:100%;min-width:0;border-radius:10px}
 .views{display:flex;gap:4px;margin-bottom:10px}
 .row.sum .m{font-size:13px}.row.sum .m small{display:block;font-size:11px;color:var(--dim)}
 .row.sub-row{background:color-mix(in srgb,var(--track) 55%,transparent);font-size:13px}.row.sub-row .who{padding-left:14px}.row.sub-row .name{font-weight:500}
-.more{font-size:11px;padding:0 9px;margin-right:4px}
+.more{font-size:11px;padding:0 9px}
 .spread{position:relative;flex:1;height:14px;margin:0 6px;background:linear-gradient(var(--track),var(--track)) center/100% 4px no-repeat}
 .spread i{position:absolute;top:4px;height:6px;border-radius:3px;background:var(--other);opacity:.45}
 .spread s{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
@@ -70,7 +70,7 @@ summary{cursor:pointer;font-weight:700}a{color:var(--a)}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:8px;font-size:13px;z-index:10;white-space:pre-line;max-width:min(340px,calc(100vw - 32px))}.help{cursor:help;border-style:dashed}
 @media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.tile b{font-size:24px}.duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duel .label{grid-column:1/-1;order:-1}}
 /* Too narrow for all the columns: name and pass rate only. */
-@media (max-width:1150px){.row{grid-template-columns:22px minmax(0,1fr) 68px;row-gap:4px}.row .m,.row.head{display:none}.row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}}
+@media (max-width:1250px){.row{grid-template-columns:22px minmax(0,1fr) 68px;row-gap:4px}.row .m,.row.head{display:none}.row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}}
 </style>
 </head>
 <body>
@@ -99,7 +99,9 @@ function configs(list, tasks) {
     const by = group(l, r => r.task), per = Object.values(by);
     const over = f => mean(per.map(t => mean(t.map(f).filter(v => v !== null))).filter(v => v !== null));
     const [model, harness, effort] = id.split("|");
-    return { id, model, harness, effort, by, list: l, local: l[0].kind === "local", knownAs: l[0].known_as,
+    // Not repeated as a pill when it is already the name.
+    const knownAs = l[0].known_as === NAMES[base({ model, effort })] ? null : l[0].known_as;
+    return { id, model, harness, effort, knownAs, by, list: l, local: l[0].kind === "local",
       passed: l.filter(r => r.status === "passed").length,
       pass: over(r => r.status === "passed" ? 100 : 0), tests: over(r => 100 * r.tests_passed / r.tests_total),
       levels: LEVELS.map(v => mean(per.filter(t => t[0].level === v).map(t => mean(t.map(r => r.status === "passed" ? 100 : 0))))),
@@ -111,7 +113,14 @@ function configs(list, tasks) {
 }
 // The model without the effort suffix some configurations carry in their id.
 const base = c => c.effort !== "default" && c.model.endsWith("-" + c.effort) ? c.model.slice(0, -c.effort.length - 1) : c.model;
-const title = c => `${c.model}${c.knownAs ? ` (${c.knownAs})` : ""} · ${c.harness} · ${c.effort}`;
+const NAMES = {
+  "claude-sonnet-5-6": "Claude Sonnet 5.6",
+  "deepseek-v4.1-flash-1214": "DeepSeek V4.1 Flash 1214",
+  "nemochonk-nano-95b-a7b": "Mistral 5 Nano",
+  "qwen4-35b-a3b-unbound-nvfp4": "Qwen4 35B Unbound",
+};
+const nameOf = c => NAMES[base(c)] ?? base(c);
+const title = c => `${nameOf(c)}${c.knownAs ? ` (${c.knownAs})` : ""} · ${c.harness} · ${c.effort}`;
 
 const HARNESS = {
   "one-shot": "No tools and no second try. The model gets the task and all files in one prompt and answers once with the changed files. It cannot run or test anything. This measures the model by itself. It is not based on pi or any other agent: the benchmark sends a single request itself, with no system prompt.",
@@ -129,7 +138,7 @@ const sizeChip = (label, n, about) => `<span class="chip help" data-tip="${esc(`
 // A variant under its model's line only names what sets it apart.
 function row(c, rank, chips, output, extra = "") {
   return `<div class="row ${extra} ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
-    <b class="pos">${rank}</b><div class="who">${extra ? "" : `<span class="name">${esc(base(c))}</span> `}${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${extra ? "" : sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together.") + sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div>
+    <b class="pos">${rank}</b><div class="who">${extra ? "" : `<span class="name" title="${esc(base(c))}">${esc(nameOf(c))}</span>`}<div class="chips">${harnessChip(c.harness)}${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${extra ? "" : sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together.") + sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div></div>
     <div class="score"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
     <span class="m" title="score"><b>${num(c.score, 1)}</b></span><span class="m" title="model requests per run">${num(c.requests, 1)}</span><span class="m" title="runs passed">${c.passed}/${c.list.length}</span>${c.levels.map((v, i) => `<span class="m" title="pass rate on ${LEVELS[i]} tasks">${num(v, 0, "%")}</span>`).join("")}<span class="m" title="hidden tests passed">${num(c.tests, 0, "%")}</span>
     <span class="m" title="quality">${num(c.quality, 0)}</span><span class="m" title="cost per run">${money(c)}</span><span class="m" title="time per run">${num(c.secs, 0, "s")}</span>
@@ -164,7 +173,7 @@ function summary(name, list, rank) {
   const paid = list.filter(c => !c.local);
   const chips = [...(best.knownAs ? [best.knownAs] : []), ...(list.every(c => c.local) ? ["local"] : []), ...(best.full ? [] : ["partial"])];
   return `<div class="row sum">
-    <b class="pos">${rank}</b><div class="who"><span class="name">${esc(name)}</span> <button class="more" data-open="${esc(name)}" aria-expanded="${isOpen}">${isOpen ? "▾" : "▸"} ${list.length} variants</button>${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${sizeChip("in", Math.max(...all(c => c.context)), "Context window: how many tokens the model can read, prompt and history together.")}${sizeChip("out", Math.max(...all(c => c.output)), "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div>
+    <b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(name)}">${esc(nameOf(best))}</span><div class="chips"><button class="more" data-open="${esc(name)}" aria-expanded="${isOpen}">${isOpen ? "▾" : "▸"} ${list.length} variants</button>${chips.map(t => `<span class="chip">${esc(t)}</span>`).join("")}${sizeChip("in", Math.max(...all(c => c.context)), "Context window: how many tokens the model can read, prompt and history together.")}${sizeChip("out", Math.max(...all(c => c.output)), "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs.")}</div></div>
     ${spread(list)}
     <span class="m" title="best score, then the spread"><b>${num(best.score, 1)}</b><small>${range(all(c => c.score), v => v.toFixed(0))}</small></span><span class="m" title="model requests per run">${range(all(c => c.requests), v => v.toFixed(1))}</span><span class="m" title="runs passed">${list.reduce((n, c) => n + c.passed, 0)}/${list.reduce((n, c) => n + c.list.length, 0)}</span>${LEVELS.map((l, i) => `<span class="m" title="pass rate on ${l} tasks">${range(all(c => c.levels[i]), v => v.toFixed(0), "%")}</span>`).join("")}<span class="m" title="hidden tests passed">${range(all(c => c.tests), v => v.toFixed(0), "%")}</span>
     <span class="m" title="quality">${range(all(c => c.quality), v => v.toFixed(0))}</span><span class="m" title="cost per run">${paid.length ? range(paid.map(c => c.cost), v => "$" + v.toFixed(3)) : "local"}</span><span class="m" title="time per run">${range(all(c => c.secs), v => v.toFixed(0), "s")}</span>
@@ -235,8 +244,7 @@ function map(all) {
   const points = at.map(({ c, px, py }) => {
     const col = pick.A === c.id ? "var(--a)" : pick.B === c.id ? "var(--b)" : "var(--other)";
     const effort = c.effort === "default" ? "" : c.effort;
-    const name = effort && c.model.endsWith("-" + effort) ? c.model.slice(0, -effort.length - 1) : c.model;
-    const label = [name, c.harness, effort].filter(Boolean).join(" · ");
+    const label = [nameOf(c), c.harness, effort].filter(Boolean).join(" · ");
     const w = label.length * 6.7;
     const spots = [0, 18, -18, 36, -36, 54, -54, 72, -72, 90].flatMap(dy => [
       { dy, tx: px + 14, anchor: "start", box: [px + 12, py + dy - 8, px + 14 + w, py + dy + 8] },
