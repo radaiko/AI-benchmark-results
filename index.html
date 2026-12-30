@@ -9,27 +9,25 @@
 :root{color-scheme:light dark;
   --page:light-dark(#f4f5fa,#0b0b10);--card:light-dark(#fff,#16161d);--ink:light-dark(#15161c,#f1f1f5);--dim:light-dark(#5f6270,#9a9cab);
   --line:light-dark(#e2e4ec,#2a2b36);--track:light-dark(#eceef4,#23242e);--other:light-dark(#8b8f9e,#777b8a);
-  --a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
+  --bad:light-dark(#d93a3a,#ef5350);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{padding:0 clamp(16px,3vw,48px) 64px}
 .duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
 @media (min-width:1500px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section{display:flex;flex-direction:column}.duo>section>.box:not(.chart){flex:1}.duo>section:last-child{grid-column:1/-1}}
-@media (min-width:2400px){.duo{grid-template-columns:repeat(3,minmax(0,1fr))}.duo>section:last-child{grid-column:auto}}
-header{background:radial-gradient(900px 340px at 12% -10%,#338ced66,transparent 70%),radial-gradient(800px 320px at 88% 0,#8b5cf655,transparent 70%),radial-gradient(600px 260px at 55% 110%,#e7662433,transparent 70%);padding:48px 0 24px}
-h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:0 0 8px;letter-spacing:-.03em;font-weight:850}
+header{background:radial-gradient(700px 260px at 10% -20%,#338ced26,transparent 70%),radial-gradient(600px 240px at 85% -10%,#8b5cf61f,transparent 70%);padding:40px 0 20px}
+header .wrap{padding-bottom:0}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 8px;letter-spacing:-.03em;font-weight:800}
 h1 span{background:linear-gradient(90deg,#338ced,#8b5cf6 55%,#e76624);-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{font-size:22px;margin:40px 0 4px;letter-spacing:-.01em}
-.dim{color:var(--dim)}.sub{margin:0 0 16px;color:var(--dim)}
-.tiles,.cards{display:grid;gap:14px}
-.tiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:24px}
-.cards{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.tile b{display:block;font-size:34px;line-height:1.1}
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 85%,transparent);backdrop-filter:blur(10px);padding:12px 0;border-bottom:1px solid var(--line)}
-button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer}
+h2{font-size:18px;margin:40px 0 2px;letter-spacing:-.01em}
+.dim{color:var(--dim)}.sub{margin:0 0 12px;color:var(--dim);font-size:13px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--dim)}.facts b{color:var(--ink);font-weight:700;margin-right:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 85%,transparent);backdrop-filter:blur(10px);padding:10px 0;border-bottom:1px solid var(--line)}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--track)}.seg button{border:0;background:none;font-size:13px;color:var(--dim);padding:3px 14px}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
 button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
-select{width:100%;min-width:0;border-radius:10px}
+select{width:100%;min-width:0;border-radius:8px;font-size:14px}
 .board{padding:6px 14px 12px}
 .row{display:grid;grid-template-columns:28px minmax(300px,3fr) minmax(150px,2fr) repeat(9,minmax(46px,.5fr)) 68px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
 .divider{display:flex;align-items:center;gap:12px;margin:22px 0 4px;font-size:12px;color:var(--dim)}.divider::before,.divider::after{content:"";flex:1;border-top:2px solid var(--dim);opacity:.5}.row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
@@ -37,13 +35,13 @@ select{width:100%;min-width:0;border-radius:10px}
 .score{display:flex;align-items:center;gap:10px}.score .bar{flex:1}.score b{min-width:44px;text-align:right}
 .row.isA{box-shadow:inset 3px 0 var(--a)}.row.isB{box-shadow:inset 3px 0 var(--b)}
 .term{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
-.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11px;margin-right:2px;color:var(--dim)}
+.chip{display:inline-block;background:var(--track);border-radius:999px;padding:0 8px;font-size:11px;margin-right:2px;color:var(--dim)}
 .bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px;background:var(--other);animation:grow .8s cubic-bezier(.2,.8,.2,1)}
 .isA .bar i{background:var(--a)}.isB .bar i{background:var(--b)}
 @keyframes grow{from{width:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.views{display:flex;gap:4px;margin-bottom:10px}
+.views{margin-bottom:10px}
 .row.sum .m{font-size:13px}.row.sum .m small{display:block;font-size:11px;color:var(--dim)}
 .row.sub-row{background:color-mix(in srgb,var(--track) 55%,transparent);font-size:13px}.row.sub-row .who{padding-left:14px}.row.sub-row .name{font-weight:500}
 .more{font-size:11px;padding:0 9px}
@@ -53,23 +51,26 @@ select{width:100%;min-width:0;border-radius:10px}
 .spread s.part{background:var(--other)}.spread s.isA{background:var(--a)}.spread s.isB{background:var(--b)}
 .row.sum .score b{min-width:72px}
 .pick{display:flex;gap:4px}.pick button{font-size:12px;padding:1px 10px}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:16px}
-.vs select:first-child{border:2px solid var(--a)}.vs select:last-child{border:2px solid var(--b)}
-.duel{display:grid;grid-template-columns:1fr minmax(110px,190px) 1fr;gap:12px;align-items:center;padding:7px 0}
-.duel .side{display:flex;align-items:center;gap:8px}.duel .side:first-child{flex-direction:row-reverse}
-.duel .bar{flex:1}.duel .side:first-child .bar i{margin-left:auto;background:var(--a)}.duel .side:last-child .bar i{background:var(--b)}
-.duel .v{min-width:58px;font-variant-numeric:tabular-nums}.duel .side:first-child .v{text-align:right}
-.duel .label{text-align:center;color:var(--dim);font-size:13px;overflow-wrap:anywhere}.win{font-weight:800}
+.h2h{max-width:760px;margin:0 auto;width:100%}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}.vs span{color:var(--dim);font-size:13px;text-align:center}
+.vs select.a{border-bottom:3px solid var(--a)}.vs select.b{border-bottom:3px solid var(--b)}
+.tally{text-align:center;color:var(--dim);font-size:13px;margin:12px 0 4px}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.duel span{text-align:center}.duel .label{color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.duel .win{font-weight:750}.duel .win::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--a)}.duel .win.b::before{background:var(--b)}
+h3{font-size:13px;font-weight:600;margin:20px 0 6px;text-align:center;color:var(--dim)}
 .scroll{overflow-x:auto}
+@media (max-width:600px){.heat td:first-child{white-space:normal;min-width:130px;font-size:12px}}
 svg{display:block;width:100%;min-width:640px;height:auto}svg text{fill:var(--dim);font-size:12px}
-.heat{border-collapse:separate;border-spacing:3px;width:100%}
-.heat th{font-size:12px;font-weight:500;color:var(--dim);text-align:left;padding:2px 6px;vertical-align:bottom}
-.heat td{text-align:center;border-radius:6px;padding:8px 6px;min-width:60px;font-variant-numeric:tabular-nums}
-.heat td:first-child{text-align:left;background:none;white-space:nowrap;font-size:13px}
+.heat{border-collapse:collapse;width:100%}
+.heat th{font-size:12px;font-weight:500;color:var(--dim);padding:2px 6px 8px;vertical-align:bottom;text-align:center}.heat th small{display:block;font-size:10px;opacity:.75}
+.heat td{text-align:center;padding:6px 4px;min-width:56px;border-top:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
+.heat td:first-child{text-align:left;white-space:nowrap;font-size:13px;padding-right:12px}
+.ok{color:var(--dim);opacity:.55}.miss{display:inline-block;min-width:36px;border-radius:6px;padding:1px 6px;font-weight:700;background:color-mix(in srgb,var(--bad) var(--f),transparent)}
 .runs{border-collapse:collapse;width:100%;font-size:13px}.runs td,.runs th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
 summary{cursor:pointer;font-weight:700}a{color:var(--a)}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:8px;font-size:13px;z-index:10;white-space:pre-line;max-width:min(340px,calc(100vw - 32px))}.help{cursor:help;border-style:dashed}
-@media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.tile b{font-size:24px}.duel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.duel .label{grid-column:1/-1;order:-1}}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:8px;font-size:13px;z-index:10;white-space:pre-line;max-width:min(340px,calc(100vw - 32px))}.help{cursor:help}
+@media (max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}.box{padding:14px}}
 /* Too narrow for all the columns: name and pass rate only. */
 @media (max-width:1250px){.row{grid-template-columns:22px minmax(0,1fr) 68px;row-gap:4px}.row .m,.row.head{display:none}.row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}}
 </style>
@@ -78,7 +79,7 @@ summary{cursor:pointer;font-weight:700}a{color:var(--a)}
 <header><div class="wrap">
   <h1>Radaiko's leaderboard<br><span>Which model actually ships?</span></h1>
   <p class="sub">Models and coding harnesses on private Rust and UI tasks, graded by hidden tests.</p>
-  <div class="tiles" id="tiles"></div>
+  <div class="facts" id="tiles"></div>
 </div></header>
 <nav><div class="wrap" style="padding-bottom:0" id="tabs"></div></nav>
 <main class="wrap" id="main">Loading…</main>
@@ -223,16 +224,15 @@ function board(all) {
   // A line between the ranked entries and the ones still missing runs.
   if (rank < shown.length) shown.splice(rank, 0, `<div class="divider">Not ranked yet · fewer than 3 runs on some tasks</div>`);
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
-  const views = `<div class="views">${[["compact", "Compact"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</div>`;
-  const about = view === "compact" ? "One line per model, placed by its best configuration (harness and effort). Ranges and marks show the spread over all of them; a grey mark means runs are still missing. Open a model to see each one. " : "";
-  return `<p class="sub">${about}Ranked by score once every task has 3 runs. A passed run scores 100, minus up to 10 the more of its 80 requests it used. A failed run scores 0.</p>${views}<div class="box board">${head}${shown.join("")}${more}</div>`;
+  const views = `<div class="views"><span class="seg">${[["compact", "Compact"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</span></div>`;
+  const about = view === "compact" ? "One line per model, placed by its best variant." : "Every harness and effort level on its own.";
+  return `<p class="sub">${about} Ranked by ${term("score", "Score")} once every task has 3 runs.</p>${views}<div class="box board">${head}${shown.join("")}${more}</div>`;
 }
 
-function duel(label, a, b, fmt, { max, low = false, about } = {}) {
-  const top = max ?? Math.max(a ?? 0, b ?? 0, 1e-9);
+// The better of two values gets a dot in its side's colour.
+function duel(label, a, b, fmt, { low = false, about } = {}) {
   const wins = (x, y) => x !== null && y !== null && x !== y && (x < y) === low;
-  const side = (v, o) => `<div class="side"><span class="v ${wins(v, o) ? "win" : ""}">${fmt(v)}${wins(v, o) ? " ★" : ""}</span><div class="bar"><i style="width:${v === null ? 0 : Math.min(100, 100 * v / top)}%"></i></div></div>`;
-  return `<div class="duel">${side(a, b)}<div class="label">${about ? term(label, about) : esc(label)}</div>${side(b, a)}</div>`;
+  return `<div class="duel"><span><span class="${wins(a, b) ? "win" : ""}">${fmt(a)}</span></span><span class="label">${about ? term(label, about) : esc(label)}</span><span><span class="${wins(b, a) ? "win b" : ""}">${fmt(b)}</span></span></div>`;
 }
 
 function versus(all, tasks) {
@@ -242,27 +242,35 @@ function versus(all, tasks) {
   // Only tasks that both have run, so the totals are like for like.
   const shared = tasks.filter(t => A.by[t] && B.by[t]);
   const [a, b] = [A, B].map(c => configs(c.list.filter(r => shared.includes(r.task)), shared)[0]);
-  const body = shared.length ? duel("Pass rate", a.pass, b.pass, v => num(v, 0, "%"), { max: 100, about: "Pass rate" }) +
-    duel("Score", a.score, b.score, v => num(v, 1), { max: 100, about: "Score" }) +
-    duel("Requests per run (lower is better)", a.requests, b.requests, v => num(v, 1), { low: true, about: "Requests" }) +
-    duel("Hidden tests", a.tests, b.tests, v => num(v, 0, "%"), { max: 100, about: "Tests" }) +
-    duel("Quality score", a.quality, b.quality, v => num(v, 1), { about: "Quality" }) +
-    duel("Time per run (lower is better)", a.secs, b.secs, v => num(v, 0, " s"), { low: true, about: "Time/run" }) +
-    (a.local || b.local ? "" : duel("Cost per run (lower is better)", a.cost, b.cost, v => "$" + num(v, 4), { low: true, about: "Cost/run" })) +
-    `<h3>Task by task <span class="dim">· hidden tests passed</span></h3>` + shared.map(t => {
-      const score = c => mean(c.by[t].map(r => 100 * r.tests_passed / r.tests_total));
-      return duel(t, score(A), score(B), v => num(v, 0, "%"), { max: 100 });
-    }).join("") : `<p class="dim">These two have no task in common yet.</p>`;
-  return `<div class="box"><div class="vs"><select data-side="A" aria-label="Configuration A">${options(A.id)}</select><b>VS</b><select data-side="B" aria-label="Configuration B">${options(B.id)}</select></div>
-    <p class="dim">Compared on ${shared.length} shared task${shared.length === 1 ? "" : "s"}. ★ marks the better value.</p>${body}</div>`;
+  const rows = !shared.length ? [] : [
+    ["Pass rate", "pass", v => num(v, 0, "%"), "Pass rate"], ["Score", "score", v => num(v, 1), "Score"],
+    ["Requests", "requests", v => num(v, 1), "Requests", true], ["Hidden tests", "tests", v => num(v, 0, "%"), "Tests"],
+    ["Quality", "quality", v => num(v, 0), "Quality"], ["Time per run", "secs", v => num(v, 0, " s"), "Time/run", true],
+    ...(a.local || b.local ? [] : [["Cost per run", "cost", v => "$" + num(v, 4), "Cost/run", true]]),
+  ];
+  const better = (x, y, low) => x !== null && y !== null && x !== y && (x < y) === !!low;
+  const won = (x, y) => rows.filter(([, key, , , low]) => better(x[key], y[key], low)).length;
+  // Tasks with the same result on both sides are only counted.
+  const score = (c, t) => mean(c.by[t].map(r => 100 * r.tests_passed / r.tests_total));
+  const differ = shared.filter(t => Math.round(score(A, t)) !== Math.round(score(B, t)));
+  const same = shared.length - differ.length;
+  const body = shared.length ? `<p class="tally">${shared.length} shared task${shared.length === 1 ? "" : "s"} · better on ${won(a, b)} of ${rows.length} measures on the left, ${won(b, a)} on the right</p>` +
+    rows.map(([label, key, fmt, about, low]) => duel(label, a[key], b[key], fmt, { low, about })).join("") +
+    `<h3>Task by task, hidden tests passed</h3>` + differ.map(t => duel(t, score(A, t), score(B, t), v => num(v, 0, "%"))).join("") +
+    (same ? `<p class="tally">${differ.length ? `The same on the other ${same}` : `The same on all ${same}`} task${same === 1 ? "" : "s"}.</p>` : "")
+    : `<p class="tally">These two have no task in common yet.</p>`;
+  return `<div class="box"><div class="h2h"><div class="vs"><select class="a" data-side="A" aria-label="Configuration A">${options(A.id)}</select><span>vs</span><select class="b" data-side="B" aria-label="Configuration B">${options(B.id)}</select></div>${body}</div></div>`;
 }
 
 function map(all) {
   const list = all.filter(c => axis === "secs" || !c.local);
-  const page = document.documentElement.clientWidth, cols = innerWidth >= 2400 ? 3 : innerWidth >= 1500 ? 2 : 1, inner = page - 2 * Math.min(48, Math.max(16, page * .03));
-  const W = Math.max(640, Math.round((inner - 24 * (cols - 1)) / cols - 38)), H = innerWidth >= 1500 ? 530 : 420, L = 56, R = 24, T = 24, Bm = 46;
+  const page = document.documentElement.clientWidth, cols = innerWidth >= 1500 ? 2 : 1, inner = page - 2 * Math.min(48, Math.max(16, page * .03));
+  const W = Math.max(640, Math.round((inner - 24 * (cols - 1)) / cols - 38)), H = innerWidth >= 1500 ? 440 : 340, L = 48, R = 24, T = 20, Bm = 46;
   const max = Math.max(...list.map(c => c[axis]), 1e-9) * 1.1;
-  const x = v => L + (W - L - R) * v / max, y = v => T + (H - T - Bm) * (1 - v / 100);
+  const x = v => L + (W - L - R) * v / max, floor = Math.max(0, Math.floor((Math.min(...list.map(c => c.pass)) - 5) / 10) * 10);
+  const low = Math.min(floor, 80), step = 100 - low <= 30 ? 5 : 100 - low <= 60 ? 10 : 25;
+  const marks = Array.from({ length: Math.floor((100 - low) / step) + 1 }, (_, i) => 100 - i * step);
+  const y = v => T + (H - T - Bm) * (100 - v) / (100 - low);
   // A label goes beside its own point, in the first spot that covers no point and no other label.
   // If it has to move further away, a line leads back to the point.
   const at = list.map(c => ({ c, px: x(c[axis]), py: y(c.pass) }));
@@ -285,20 +293,21 @@ function map(all) {
     return `<g data-tip="${esc(tip)}" opacity="${c.full ? 1 : .55}">${lead}<circle cx="${px}" cy="${py}" r="18" fill="transparent"/>${shape} fill="${col}" stroke="var(--card)" stroke-width="2"/>
       <text x="${spot.tx}" y="${py + spot.dy + 4}" text-anchor="${spot.anchor}">${esc(label)}</text></g>`;
   }).join("");
-  const grid = [0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("") +
+  const grid = marks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("") +
     [0, .25, .5, .75, 1].map(f => `<text x="${x(max * f)}" y="${H - 24}" text-anchor="middle">${axis === "secs" ? (max * f).toFixed(0) + " s" : "$" + (max * f).toFixed(4)}</text>`).join("");
-  return `<div class="box chart"><button data-axis="secs" aria-pressed="${axis === "secs"}">vs time</button> <button data-axis="cost" aria-pressed="${axis === "cost"}">vs cost</button>
-    <span class="dim">&nbsp;Up and left is better. faded = partial · blue and orange are the two compared${axis === "cost" ? " · local models are left out" : ""}</span>
+  return `<div class="box chart"><span class="seg"><button data-axis="secs" aria-pressed="${axis === "secs"}">Time</button><button data-axis="cost" aria-pressed="${axis === "cost"}">Cost</button></span>
+    <span class="dim" style="font-size:13px">&nbsp; Up and left is better${low ? ` · axis starts at ${low}%` : ""}${axis === "cost" ? " · without local models" : ""}</span>
     <div class="scroll"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass rate against ${axis === "secs" ? "time" : "cost"} per run">${grid}${points}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${axis === "secs" ? "time" : "API cost"} per run</text></svg></div></div>`;
 }
 
 function heat(all, tasks) {
-  return `<div class="box scroll"><table class="heat"><tr><th></th>${tasks.map(t => `<th>${esc(t.replace(/^(rs|ui|crust)-/, ""))}<br><span class="chip">${esc(all.flatMap(c => c.by[t] ?? [])[0]?.level)}</span></th>`).join("")}</tr>${all.map(c =>
+  const level = t => all.flatMap(c => c.by[t] ?? [])[0]?.level;
+  return `<div class="box scroll"><table class="heat"><tr><th></th>${tasks.map(t => `<th>${esc(t.replace(/^(rs|ui|crust)-/, ""))}<small>${esc(level(t))}</small></th>`).join("")}</tr>${all.map(c =>
     `<tr><td>${esc(title(c))}</td>${tasks.map(t => {
       const l = c.by[t];
       if (!l) return `<td class="dim">–</td>`;
-      const ok = l.filter(r => r.status === "passed").length, f = ok / l.length;
-      return `<td data-tip="${esc(`${title(c)}\n${t}: ${ok}/${l.length} passed`)}" style="background:color-mix(in srgb,var(--a) ${Math.round(f * 100)}%,var(--track));color:${f > .55 ? "#fff" : "var(--ink)"}">${ok}/${l.length}</td>`;
+      const ok = l.filter(r => r.status === "passed").length, f = 1 - ok / l.length;
+      return `<td data-tip="${esc(`${title(c)}\n${t}: ${ok}/${l.length} passed`)}">${f ? `<span class="miss" style="--f:${Math.round(15 + 45 * f)}%">${ok}/${l.length}</span>` : `<span class="ok" aria-label="all passed">✓</span>`}</td>`;
     }).join("")}</tr>`).join("")}</table></div>`;
 }
 
@@ -319,13 +328,13 @@ function render() {
   if (!all.some(c => c.id === pick.A)) pick.A = all[0]?.id;
   if (!all.some(c => c.id === pick.B) || pick.B === pick.A)
     pick.B = (all.find(c => c.id !== pick.A && c.model !== all.find(x => x.id === pick.A).model) ?? all.find(c => c.id !== pick.A))?.id;
-  document.getElementById("tabs").innerHTML = MODES.map(m => `<button data-mode="${m}" aria-pressed="${m === mode}">${m}</button>`).join(" ") + `<div style="height:0"></div>`;
+  document.getElementById("tabs").innerHTML = `<span class="seg">${MODES.map(m => `<button data-mode="${m}" aria-pressed="${m === mode}">${m}</button>`).join("")}</span>`;
   const about = mode !== "CRUST-bench" ? "" : `<p class="sub">Six projects from <a href="https://github.com/anirudhkhatry/CRUST-bench">CRUST-bench</a>: rewrite a C library in safe Rust. As in the original, the model can see the tests. Easy, medium and hard follow the size of the C code.</p>`;
   document.getElementById("main").innerHTML = !all.length ? about + `<p class="dim">No scored runs yet.</p>` + table() :
     about + `<h2>Leaderboard</h2>${board(all)}
-     <div class="duo"><section><h2>Head to head</h2><p class="sub">Pick any two.</p>${versus(all, tasks)}</section>
-     <section><h2>Speed and value</h2><p class="sub">What you get for the time or money.</p>${map(all)}</section>
-     <section><h2>Where they break</h2><p class="sub">Runs passed per task. Darker is better.</p>${heat(all, tasks)}</section></div>${table()}`;
+     <div class="duo"><section><h2>Head to head</h2><p class="sub">A dot marks the better value.</p>${versus(all, tasks)}</section>
+     <section><h2>Speed and value</h2><p class="sub">Pass rate against what a run takes.</p>${map(all)}</section>
+     <section><h2>Where they break</h2><p class="sub">✓ = every run passed. Otherwise passed / runs.</p>${heat(all, tasks)}</section></div>${table()}`;
 }
 
 let width = innerWidth;
@@ -360,7 +369,7 @@ fetch("data/runs.json", { cache: "no-cache" }).then(r => r.json()).then(data => 
   runs = data;
   document.getElementById("tiles").innerHTML = [[runs.length, "runs"], [new Set(runs.map(r => `${r.real_model}|${r.quantization}`)).size, "models"],
     [new Set(runs.map(r => r.task)).size, "tasks"], [runs.map(r => r.started_at).sort().at(-1)?.slice(0, 10) ?? "–", "latest run"]]
-    .map(([v, l]) => `<div class="box tile"><b>${esc(v)}</b><span class="dim">${l}</span></div>`).join("");
+    .map(([v, l]) => `<span><b>${esc(v)}</b>${l}</span>`).join("");
   render();
 }).catch(err => { console.error(err); document.getElementById("main").textContent = "Could not load the results."; });
 </script>
