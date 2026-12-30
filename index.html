@@ -45,7 +45,8 @@ nav .seg button{color:#eef3e2;padding:8px 0 7px;min-width:36px}nav .seg button:h
 .chev{display:inline-block;width:6px;height:6px;margin:0 2px 0 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .more[aria-expanded=true] .chev{transform:translateY(1px) rotate(225deg)}
 .detail{padding:0 0 12px 38px}.variant{border-top:1px solid var(--line);padding:4px 0 8px}
-.variant .line{margin-left:-38px;padding:8px 0}.variant .name{font-size:14px}.variant.own{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:10px}.variant.own>.pick{flex:none;max-width:96px}
+.variant .line{margin-left:-38px;padding:8px 0}.variant .name{font-size:14px}.folded>.line>.more{grid-column:-2/-1;grid-row:1}
+nav{view-transition-name:tabs}::view-transition-group(*){animation-duration:.35s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}.variant.own{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:10px}.variant.own>.pick{flex:none;max-width:96px}
 .stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;font-size:13px}.stats dt{color:var(--dim);font-size:12px}.stats dd{margin:0;font-variant-numeric:tabular-nums}
 .pick{display:flex;flex-wrap:wrap;justify-content:flex-end;justify-self:end;gap:4px;font-size:12px;color:var(--dim)}.pick>span{width:100%;text-align:right}.pick button{min-width:44px;height:28px;padding:0 8px;border:1px solid var(--accent);border-radius:4px;color:var(--accent)}
 .pick button[aria-pressed=true]{background:var(--accent);color:var(--page);font-weight:700}
@@ -203,10 +204,11 @@ function entry(key, list, rank, tasks, max) {
   const best = list[0], isOpen = open.has(key);
   const note = [...(view === "compact" && list.length > 1 ? [`best of ${list.length}: effort ${best.effort}`] : [`effort ${best.effort}`]),
     ...(best.knownAs ? [best.knownAs] : []), ...(best.local ? ["local"] : []), ...(best.full ? [] : ["partial"])];
-  return `<div class="entry"><div class="line"><b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(base(best))}">${esc(nameOf(best))}</span><span class="note">${note.map(help).join(" · ")}</span></div>
-    ${marks(best, tasks)}${numbers(best, max)}
+  const folded = isOpen && list.length > 1;
+  return `<div class="entry${folded ? " folded" : ""}" data-key="${esc(key)}"><div class="line"><b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(base(best))}">${esc(nameOf(best))}</span><span class="note">${note.map(help).join(" · ")}</span></div>
+    ${folded ? "" : marks(best, tasks) + numbers(best, max)}
     <button class="more" data-open="${esc(key)}" aria-expanded="${isOpen}">${list.length > 1 ? `${list.length} variants` : "Details"}<i class="chev"></i></button></div>
-    ${isOpen ? `<div class="detail">${list.map((c, i) => variant(c, tasks, max, !i)).join("")}</div>` : ""}</div>`;
+    ${isOpen ? `<div class="detail">${list.map(c => variant(c, tasks, max, list.length === 1)).join("")}</div>` : ""}</div>`;
 }
 
 const entriesOf = all => view === "compact" ? Object.entries(group(all, base)).map(([key, list]) => ({ key, list })).sort((a, b) => all.indexOf(a.list[0]) - all.indexOf(b.list[0]))
@@ -371,6 +373,25 @@ function redraw() {
 let width = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== width && runs.length) { width = innerWidth; redraw(); } });
 document.addEventListener("toggle", e => { if (e.target.tagName === "DETAILS") allOpen = e.target.open; }, true);
+// Slides the values between the model line and its first variant, and moves what
+// is below out of the way. Without view transitions it just opens.
+function unfold(key) {
+  const flip = () => { open.has(key) ? open.delete(key) : open.add(key); redraw(); };
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return flip();
+  // The same name before and after tells the browser it is the same thing.
+  const tag = () => {
+    const board = document.querySelector(".board"), entry = board.querySelector(`.entry[data-key="${CSS.escape(key)}"]`);
+    const values = entry.querySelector(entry.classList.contains("folded") ? ".variant .line" : ".line").querySelectorAll(".marks,.pass,.meter");
+    const below = [];
+    for (let el = entry.nextElementSibling; el; el = el.nextElementSibling) below.push(el);
+    for (let el = board.nextElementSibling; el; el = el.nextElementSibling) below.push(el);
+    const named = [...[...values].map((el, i) => [el, `value-${i}`]), ...below.map((el, i) => [el, `below-${i}`])];
+    named.forEach(([el, name]) => el.style.viewTransitionName = name);
+    return () => named.forEach(([el]) => el.style.viewTransitionName = "");
+  };
+  let untag = tag();
+  document.startViewTransition(() => { untag(); flip(); untag = tag(); }).finished.finally(() => untag());
+}
 document.addEventListener("click", e => {
   const d = e.target.closest("button")?.dataset;
   if (!d) return;
@@ -379,7 +400,7 @@ document.addEventListener("click", e => {
   if (d.more) expanded = !expanded;
   if (d.axis) axis = d.axis;
   if (d.view) view = d.view;
-  if (d.open) open.has(d.open) ? open.delete(d.open) : open.add(d.open);
+  if (d.open) return unfold(d.open);
   if (d.pick) { const other = d.pick === "A" ? "B" : "A"; if (pick[other] === d.id) pick[other] = pick[d.pick]; pick[d.pick] = d.id; }
   redraw();
 });
