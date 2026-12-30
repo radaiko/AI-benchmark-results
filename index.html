@@ -198,7 +198,7 @@ function map(all) {
 }
 
 function heat(all, tasks) {
-  return `<div class="box scroll"><table class="heat"><tr><th></th>${tasks.map(t => `<th>${esc(t.replace(/^(rs|ui)-/, ""))}<br><span class="chip">${esc(all.flatMap(c => c.by[t] ?? [])[0]?.level)}</span></th>`).join("")}</tr>${all.map(c =>
+  return `<div class="box scroll"><table class="heat"><tr><th></th>${tasks.map(t => `<th>${esc(t.replace(/^(rs|ui|crust)-/, ""))}<br><span class="chip">${esc(all.flatMap(c => c.by[t] ?? [])[0]?.level)}</span></th>`).join("")}</tr>${all.map(c =>
     `<tr><td>${esc(title(c))}</td>${tasks.map(t => {
       const l = c.by[t];
       if (!l) return `<td class="dim">–</td>`;
@@ -213,17 +213,21 @@ function table() {
     `<tr><td>${esc(r.started_at)}</td><td>${esc(r.model)}</td><td>${esc(r.real_model)} ${esc(r.quantization)}</td><td>${esc(r.harness)} ${esc(r.harness_version)}</td><td>${esc(r.task)}${r.current ? "" : " (old version)"}</td><td>${esc(r.status)}</td><td>${esc(r.failure)}</td><td>${r.tests_passed}/${r.tests_total}</td><td>${r.requests}</td><td>${r.limit_requests} req · ${r.limit_seconds / 60} min · ${Math.round(r.limit_output / 1000)}k</td></tr>`).join("")}</table></div></details>`;
 }
 
+const MODES = ["Rust", "UI", "CRUST-bench"];
+const modeOf = r => r.category === "crust-bench" ? "CRUST-bench" : r.category.startsWith("ui-") ? "UI" : "Rust";
+
 function render() {
-  const list = runs.filter(r => r.current && (r.status === "passed" || r.status === "failed") && r.category.startsWith("ui-") === (mode === "UI"));
+  const list = runs.filter(r => r.current && (r.status === "passed" || r.status === "failed") && modeOf(r) === mode);
   const level = t => LEVELS.indexOf(list.find(r => r.task === t).level);
   const tasks = [...new Set(list.map(r => r.task))].sort((a, b) => level(a) - level(b) || a.localeCompare(b));
   const all = configs(list, tasks);
   if (!all.some(c => c.id === pick.A)) pick.A = all[0]?.id;
   if (!all.some(c => c.id === pick.B) || pick.B === pick.A)
     pick.B = (all.find(c => c.id !== pick.A && c.model !== all.find(x => x.id === pick.A).model) ?? all.find(c => c.id !== pick.A))?.id;
-  document.getElementById("tabs").innerHTML = ["Rust", "UI"].map(m => `<button data-mode="${m}" aria-pressed="${m === mode}">${m}</button>`).join(" ") + `<div style="height:0"></div>`;
-  document.getElementById("main").innerHTML = !all.length ? `<p class="dim">No scored runs yet.</p>` + table() :
-    `<h2>Leaderboard</h2>${board(all)}
+  document.getElementById("tabs").innerHTML = MODES.map(m => `<button data-mode="${m}" aria-pressed="${m === mode}">${m}</button>`).join(" ") + `<div style="height:0"></div>`;
+  const about = mode !== "CRUST-bench" ? "" : `<p class="sub">Six projects from <a href="https://github.com/anirudhkhatry/CRUST-bench">CRUST-bench</a>: rewrite a C library in safe Rust. As in the original, the model can see the tests. Easy, medium and hard follow the size of the C code.</p>`;
+  document.getElementById("main").innerHTML = !all.length ? about + `<p class="dim">No scored runs yet.</p>` + table() :
+    about + `<h2>Leaderboard</h2>${board(all)}
      <div class="duo"><section><h2>Head to head</h2><p class="sub">Pick any two.</p>${versus(all, tasks)}</section>
      <section><h2>Speed and value</h2><p class="sub">What you get for the time or money.</p>${map(all)}</section>
      <section><h2>Where they break</h2><p class="sub">Runs passed per task. Darker is better.</p>${heat(all, tasks)}</section></div>${table()}`;
