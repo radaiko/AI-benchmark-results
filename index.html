@@ -31,7 +31,7 @@ button,select{font:inherit;color:inherit;background:var(--card);border:1px solid
 button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 select{width:100%;min-width:0;border-radius:10px}
 .board{padding:6px 14px 12px}
-.row{display:grid;grid-template-columns:28px minmax(300px,3fr) minmax(150px,2fr) repeat(10,minmax(46px,.5fr)) 68px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:28px minmax(300px,3fr) minmax(150px,2fr) repeat(9,minmax(46px,.5fr)) 68px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
 .divider{display:flex;align-items:center;gap:12px;margin:22px 0 4px;font-size:12px;color:var(--dim)}.divider::before,.divider::after{content:"";flex:1;border-top:2px solid var(--dim);opacity:.5}.row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
 .who{overflow-wrap:anywhere}.name{display:block;font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:2px}.chips>*{margin:0}
 .score{display:flex;align-items:center;gap:10px}.score .bar{flex:1}.score b{min-width:44px;text-align:right}
@@ -137,7 +137,6 @@ const TIPS = {
   "Pass rate": "Share of runs that passed every hidden test. Each task counts the same, however often it was run. Higher is better.",
   Score: "A passed run scores 100, minus up to 10 the more of its 80 requests it used. A failed run scores 0. Averaged over the tasks. Sets the rank. Higher is better.",
   Requests: "How often the model was called in one run, on average. An agent calls it once per step, one-shot exactly once. The limit is 80. Lower is better.",
-  Runs: "Runs passed / runs scored. A run is one attempt at one task. Each task needs 3 runs to be ranked. More passed runs is better.",
   Easy: "Pass rate on the easy tasks. Higher is better.",
   Medium: "Pass rate on the medium tasks. Higher is better.",
   Hard: "Pass rate on the hard tasks. Higher is better.",
@@ -168,8 +167,8 @@ const sizeChip = (label, n, about) => `<span class="chip help" data-tip="${esc(`
 function row(c, rank, chips, output, extra = "") {
   return `<div class="row ${extra} ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
     <b class="pos">${rank}</b><div class="who">${extra ? "" : `<span class="name" title="${esc(base(c))}">${esc(nameOf(c))}</span>`}<div class="chips">${harnessChip(c.harness)}${chips.map(pill).join("")}${extra ? "" : sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together. Higher is better.") + sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs. Higher is better.")}</div></div>
-    <div class="score"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
-    <span class="m"><b>${num(c.score, 1)}</b></span><span class="m">${num(c.requests, 1)}</span><span class="m">${c.passed}/${c.list.length}</span>${c.levels.map((v, i) => `<span class="m">${num(v, 0, "%")}</span>`).join("")}<span class="m">${num(c.tests, 0, "%")}</span>
+    <div class="score" data-tip="${c.passed} of ${c.list.length} runs passed"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
+    <span class="m"><b>${num(c.score, 1)}</b></span><span class="m">${num(c.requests, 1)}</span>${c.levels.map((v, i) => `<span class="m">${num(v, 0, "%")}</span>`).join("")}<span class="m">${num(c.tests, 0, "%")}</span>
     <span class="m">${num(c.quality, 0)}</span><span class="m">${money(c)}</span><span class="m">${num(c.secs, 0, "s")}</span>
     <span class="pick">${["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("")}</span></div>`;
 }
@@ -189,7 +188,7 @@ function spread(list) {
   const at = group(list, c => Math.round(c.pass));
   const values = list.map(c => c.pass), lo = Math.min(...values), hi = Math.max(...values);
   const marks = Object.entries(at).map(([v, l]) => {
-    const tip = l.map(c => `${c.harness} · ${c.effort}: ${num(c.pass, 0, "%")} passed, score ${num(c.score, 1)}${c.full ? "" : " (partial)"}`).join("\n");
+    const tip = l.map(c => `${c.harness} · ${c.effort}: ${num(c.pass, 0, "%")} passed (${c.passed} of ${c.list.length} runs), score ${num(c.score, 1)}${c.full ? "" : " (partial)"}`).join("\n");
     const kind = [l.every(c => c.harness === "one-shot") ? "shot" : "", l.some(c => c.full) ? "" : "part", l.some(c => c.id === pick.A) ? "isA" : l.some(c => c.id === pick.B) ? "isB" : ""].join(" ");
     return `<s class="${kind}" style="left:${v}%" data-tip="${esc(tip)}"></s>`;
   }).join("");
@@ -204,14 +203,14 @@ function summary(name, list, rank) {
   return `<div class="row sum">
     <b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(name)}">${esc(nameOf(best))}</span><div class="chips"><button class="more" data-open="${esc(name)}" aria-expanded="${isOpen}">${isOpen ? "▾" : "▸"} ${list.length} variants</button>${chips.map(pill).join("")}${sizeChip("in", Math.max(...all(c => c.context)), "Context window: how many tokens the model can read, prompt and history together. Higher is better.")}${sizeChip("out", Math.max(...all(c => c.output)), "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs. Higher is better.")}</div></div>
     ${spread(list)}
-    <span class="m"><b>${num(best.score, 1)}</b><small>${range(all(c => c.score), v => v.toFixed(0))}</small></span><span class="m">${range(all(c => c.requests), v => v.toFixed(1))}</span><span class="m">${list.reduce((n, c) => n + c.passed, 0)}/${list.reduce((n, c) => n + c.list.length, 0)}</span>${LEVELS.map((l, i) => `<span class="m">${range(all(c => c.levels[i]), v => v.toFixed(0), "%")}</span>`).join("")}<span class="m">${range(all(c => c.tests), v => v.toFixed(0), "%")}</span>
+    <span class="m"><b>${num(best.score, 1)}</b><small>${range(all(c => c.score), v => v.toFixed(0))}</small></span><span class="m">${range(all(c => c.requests), v => v.toFixed(1))}</span>${LEVELS.map((l, i) => `<span class="m">${range(all(c => c.levels[i]), v => v.toFixed(0), "%")}</span>`).join("")}<span class="m">${range(all(c => c.tests), v => v.toFixed(0), "%")}</span>
     <span class="m">${range(all(c => c.quality), v => v.toFixed(0))}</span><span class="m">${paid.length ? range(paid.map(c => c.cost), v => "$" + v.toFixed(3)) : "local"}</span><span class="m">${range(all(c => c.secs), v => v.toFixed(0), "s")}</span>
     <span></span></div>`;
 }
 
 function board(all) {
   const column = l => `<span class="m">${term(l)}</span>`;
-  const head = `<div class="row head"><span></span><span>Model</span><span>${term("Pass rate")}</span>${["Score", "Requests", "Runs", ...LEVELS.map(cap), "Tests", "Quality", "Cost/run", "Time/run"].map(column).join("")}<span class="term" data-tip="Pick two configurations to compare under Head to head.">A / B</span></div>`;
+  const head = `<div class="row head"><span></span><span>Model</span><span>${term("Pass rate")}</span>${["Score", "Requests", ...LEVELS.map(cap), "Tests", "Quality", "Cost/run", "Time/run"].map(column).join("")}<span class="term" data-tip="Pick two configurations to compare under Head to head.">A / B</span></div>`;
   // configs() sorts best first, so a model's first configuration is its best and sets its place.
   const entries = view === "compact" ? Object.entries(group(all, base)).map(([name, list]) => ({ name, list })).sort((a, b) => all.indexOf(a.list[0]) - all.indexOf(b.list[0]))
     : all.map(c => ({ name: base(c), list: [c] }));
