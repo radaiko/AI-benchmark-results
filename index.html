@@ -458,10 +458,10 @@ function burst() {
   if (!plot || chart === burstDone || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const moves = [...plot.querySelectorAll("circle")].map(dot => dot.animate(
     [{ transform: `translate(${plot.dataset.x - dot.getAttribute("cx")}px, ${plot.dataset.y - dot.getAttribute("cy")}px)` }, { transform: "none" }],
-    { duration: 2000, easing: "cubic-bezier(.45,0,.15,1)", fill: "backwards" }));
+    { duration: 1200, easing: "cubic-bezier(.33,1,.68,1)", fill: "backwards" }));
   moves.push(...[...plot.querySelectorAll("g > text, g > path")].map(label => label.animate(
     [{ opacity: 0 }, { opacity: getComputedStyle(label).opacity }],
-    { duration: 500, delay: 1500, fill: "backwards" })));
+    { duration: 300, delay: 900, fill: "backwards" })));
   // Held at the start until seen, so the points never jump back to the middle.
   moves.forEach(m => m.pause());
   burstWait = new IntersectionObserver(([seen], observer) => {
