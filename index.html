@@ -62,7 +62,7 @@ nav .seg button{color:#e6f6f4;padding:8px 0 7px;min-width:36px}nav .seg button:h
 .vs label::after{content:"";flex:none;width:5px;height:5px;margin-left:6px;border:solid var(--dim);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
 .vs select{appearance:none;field-sizing:content;min-width:0;max-width:100%;font-size:13px;font-weight:600;text-overflow:ellipsis}option{background:var(--page);color:var(--ink)}
 .duel{padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.duel>span{padding-left:14px}
-.duel .label{padding:0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}.duel .win{font-weight:700}
+.duel .label{padding:0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}.duel .win{font-weight:700;position:relative}.duel .win::before{content:"";position:absolute;left:1px;top:50%;width:4px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
 .tally{color:var(--dim);font-size:13px;margin:12px 0 0}
 
 .scroll{overflow-x:auto}
@@ -232,7 +232,7 @@ function board(all, tasks) {
 // The better of two values is bold.
 function duel(label, a, b, fmt, { low = false, about } = {}) {
   const wins = (x, y) => x !== null && y !== null && x !== y && (x < y) === low;
-  return `<div class="duel"><span class="label">${about ? term(label, about) : esc(label)}</span><span class="${wins(a, b) ? "win" : ""}">${fmt(a)}</span><span class="${wins(b, a) ? "win" : ""}">${fmt(b)}</span></div>`;
+  return `<div class="duel"><span class="label">${about ? term(label, about) : esc(label)}</span>${[[a, b], [b, a]].map(([x, y]) => `<span class="${wins(x, y) ? "win" : ""}">${fmt(x)}${wins(x, y) ? `<span class="sr"> (better)</span>` : ""}</span>`).join("")}</div>`;
 }
 
 function versus(all, tasks) {
@@ -353,7 +353,7 @@ function render() {
   const views = `<span class="seg">${[["compact", "Best per model"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</span>`;
   document.getElementById("main").innerHTML = !all.length ? about + `<p class="dim">No scored runs yet.</p>` + table() :
     `${about}<h2 class="sr">Leaderboard</h2><div class="views">${views}</div>${board(all, tasks)}
-     <div class="duo"><section id="h2h"><h2>Head to head</h2><p class="sub">The better value is bold.</p>${versus(all, tasks)}</section>
+     <div class="duo"><section id="h2h"><h2>Head to head</h2><p class="sub">A check marks the better value.</p>${versus(all, tasks)}</section>
      <section><h2>Speed and value</h2><p class="sub">Pass rate against what a run takes.</p>${map(all)}</section>
      <section><h2>Where they break</h2><p class="sub">Numbers are runs passed out of runs, shown where not every run passed.</p>${heat(all, tasks)}</section></div>${table()}`;
   for (const el of document.querySelectorAll("#main .term, #main .help")) el.tabIndex = 0;
