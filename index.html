@@ -7,81 +7,93 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%2316161d%27/%3E%3Crect%20x%3D%275%27%20y%3D%2715%27%20width%3D%276%27%20height%3D%2712%27%20rx%3D%271.5%27%20fill%3D%27%23338ced%27/%3E%3Crect%20x%3D%2713%27%20y%3D%276%27%20width%3D%276%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%238b5cf6%27/%3E%3Crect%20x%3D%2721%27%20y%3D%2719%27%20width%3D%276%27%20height%3D%278%27%20rx%3D%271.5%27%20fill%3D%27%23e76624%27/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;
-  --page:light-dark(#f4f5fa,#0b0b10);--card:light-dark(#fff,#16161d);--ink:light-dark(#15161c,#f1f1f5);--dim:light-dark(#5f6270,#9a9cab);
-  --line:light-dark(#e2e4ec,#2a2b36);--track:light-dark(#eceef4,#23242e);--other:light-dark(#8b8f9e,#777b8a);
+  --page:light-dark(#fff,#111115);--card:var(--page);--ink:light-dark(#17181d,#eeeef2);--dim:light-dark(#5f6270,#9c9eab);
+  --line:light-dark(#e6e7eb,#27282f);--track:light-dark(#eceded,#24252c);--other:light-dark(#777b88,#80848f);--link:light-dark(#1763bd,#5ca4f2);
   --bad:light-dark(#d93a3a,#ef5350);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-.wrap{padding:0 clamp(16px,3vw,48px) 64px}
-.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
-@media (min-width:1500px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section{display:flex;flex-direction:column}.duo>section>.box:not(.chart){flex:1}.duo>section:last-child{grid-column:1/-1}}
-header{padding:40px 0 20px}
-header .wrap{padding-bottom:0}
-h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 8px;letter-spacing:-.03em;font-weight:800}
-h1 span{color:var(--dim);font-weight:500}
-h2{font-size:18px;margin:40px 0 2px;letter-spacing:-.01em}
-.dim{color:var(--dim)}.sub{margin:0 0 12px;color:var(--dim);font-size:13px}
-.facts{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:13px;color:var(--dim)}.facts b{color:var(--ink);font-weight:700;margin-right:4px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--page) 85%,transparent);backdrop-filter:blur(10px);padding:10px 0;border-bottom:1px solid var(--line)}
-button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;cursor:pointer}
-.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--track)}.seg button{border:0;background:none;font-size:13px;color:var(--dim);padding:3px 14px}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
-button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
-select{width:100%;min-width:0;border-radius:8px;font-size:14px}
-.board{padding:6px 14px 12px}
-.row{display:grid;grid-template-columns:28px minmax(300px,3fr) minmax(150px,2fr) repeat(9,minmax(46px,.5fr)) 68px;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
-.divider{display:flex;align-items:center;gap:12px;margin:22px 0 4px;font-size:12px;color:var(--dim)}.divider::before,.divider::after{content:"";flex:1;border-top:2px solid var(--dim);opacity:.5}.row.head{font-size:12px;color:var(--dim)}.row .m{text-align:right;font-variant-numeric:tabular-nums}.pos{color:var(--dim);text-align:center}
-.who{overflow-wrap:anywhere}.name{display:block;font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:2px}.chips>*{margin:0}
-.score{display:flex;align-items:center;gap:10px}.score .bar{flex:1}.score b{min-width:44px;text-align:right}
-.term{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
-.chip{display:inline-block;background:var(--track);border-radius:999px;padding:0 8px;font-size:11px;margin-right:2px;color:var(--dim)}
-.bar{height:8px;background:var(--track);border-radius:4px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:4px;background:var(--other);animation:grow .8s cubic-bezier(.2,.8,.2,1)}
-.isA .bar i{background:var(--a)}.isB .bar i{background:var(--b)}
-@keyframes grow{from{width:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.views{margin-bottom:10px}
-.row.sum .m{font-size:13px}.row.sum .m small{display:block;font-size:11px;color:var(--dim)}
-.row.sub-row{background:color-mix(in srgb,var(--track) 55%,transparent);font-size:13px}.row.sub-row .who{padding-left:14px}.row.sub-row .name{font-weight:500}
-.more{font-size:11px;padding:0 9px}
-.spread{position:relative;flex:1;height:14px;margin:0 6px;background:linear-gradient(var(--track),var(--track)) center/100% 4px no-repeat}
-.spread i{position:absolute;top:4px;height:6px;border-radius:3px;background:var(--other);opacity:.45}
-.spread s{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card)}
+.wrap{padding-inline:clamp(16px,3vw,48px)}
+main{padding-bottom:64px}
+header{padding:32px 0 12px}
+h1{font-size:24px;line-height:1.25;margin:0 0 4px;letter-spacing:-.015em;font-weight:700}h1 span{color:var(--dim);font-weight:400;margin-left:8px}
+h2{font-size:17px;margin:56px 0 4px;letter-spacing:-.01em}
+h3{font-size:13px;margin:24px 0 4px}
+.dim{color:var(--dim)}.sub,.facts{margin:0 0 16px;color:var(--dim);font-size:13px}.facts{margin:0}
+main>.sub:first-child{margin-top:20px}
+a{color:var(--link)}
+nav{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line)}
+button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.seg{display:inline-flex;gap:20px}.seg button{font-size:14px;color:var(--dim);padding:6px 0;border-bottom:2px solid transparent}
+.seg button[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+nav .seg button{padding:12px 0 10px;margin-bottom:-1px}
+.views{margin-bottom:8px}
+
+.row{display:grid;grid-template-columns:22px minmax(230px,3fr) minmax(130px,2fr) repeat(9,minmax(46px,.5fr)) 56px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row.head{font-size:12px;color:var(--dim);padding:6px 0}
+.ms{display:contents}.m{text-align:right;font-variant-numeric:tabular-nums}.m em{display:none;font-style:normal;font-size:12px;color:var(--dim)}
+.m small{display:block;white-space:nowrap;font-size:11px;color:var(--dim)}
+.pos{color:var(--dim);font-weight:400}
+.who{overflow-wrap:anywhere}.name{display:block;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim)}.meta>*+*::before{content:"·";margin:0 6px;display:inline-block}
+.sub-row{font-size:13px}.sub-row .who{padding-left:14px}
+.more{color:var(--link);font-size:12px}
+.chev{display:inline-block;width:6px;height:6px;margin-left:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.more[aria-expanded=true] .chev{transform:translateY(1px) rotate(225deg)}
+.term,.help{cursor:help}.term{text-decoration:underline dotted;text-underline-offset:3px}
+.divider{margin:24px 0 0;font-size:12px;color:var(--dim)}
+.score{display:flex;align-items:center;gap:10px}.score b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.spread{position:relative;flex:1;height:14px;margin:0 6px;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
+.spread i{position:absolute;top:5px;height:4px;background:var(--other);opacity:.45}
+.spread s{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--page)}
 .spread s.part{background:var(--other)}.spread s.isA{background:var(--a)}.spread s.isB{background:var(--b)}
-.row.sum .score b{min-width:72px}
-.pick{display:flex;gap:4px}.pick button{font-size:12px;padding:1px 10px}
-.h2h{max-width:760px;margin:0 auto;width:100%}
-.vs{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr);gap:12px;padding-bottom:6px}
-.vs label{display:flex;justify-content:center;align-items:center;min-width:0;cursor:pointer}.vs label:last-child{grid-column:3}.vs label::after{content:"▾";color:var(--dim);font-size:11px;margin-left:4px;pointer-events:none}
-.vs select{appearance:none;field-sizing:content;width:auto;min-width:0;max-width:100%;border:0;border-radius:4px;background:none;padding:2px 0;font-size:14px;font-weight:700;text-overflow:ellipsis}option{background:var(--card);color:var(--ink)}
-.tally{text-align:center;color:var(--dim);font-size:13px;margin:12px 0 4px}
-.duel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
-.duel span{text-align:center}.duel .label{color:var(--dim);font-size:13px;overflow-wrap:anywhere}
-.duel .win{font-weight:750}.duel .win::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--a)}.duel .win.b::before{background:var(--b)}
-h3{font-size:13px;font-weight:600;margin:20px 0 6px;text-align:center;color:var(--dim)}
+.pick{display:flex;justify-content:flex-end;gap:2px}.pick button{width:26px;height:26px;border-radius:4px;font-size:12px;color:var(--dim)}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+.head>.term:last-child{text-align:right}
+
+.duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}
+@media (min-width:1500px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section:last-child{grid-column:1/-1}}
+.h2h{max-width:760px}
+.vs,.duel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:12px;align-items:center}
+.vs{padding-bottom:6px}.vs label{display:flex;align-items:center;min-width:0;cursor:pointer}.vs label:first-child{grid-column:2}
+.vs label::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--a)}.vs label+label::before{background:var(--b)}
+.vs label::after{content:"";flex:none;width:5px;height:5px;margin-left:6px;border:solid var(--dim);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+.vs select{appearance:none;field-sizing:content;min-width:0;max-width:100%;font-size:14px;font-weight:600;text-overflow:ellipsis}option{background:var(--page);color:var(--ink)}
+.duel{padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.duel>span{padding-left:14px}
+.duel .label{padding:0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}.duel .win{font-weight:700}
+.tally{color:var(--dim);font-size:13px;margin:12px 0 0}
+
 .scroll{overflow-x:auto}
-@media (max-width:600px){.heat td:first-child{white-space:normal;min-width:130px;font-size:12px}}
-svg{display:block;width:100%;min-width:640px;height:auto}svg text{fill:var(--dim);font-size:12px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--dim);font-size:12px}
+.key{margin:8px 0 0;padding:0;list-style:none;font-size:13px}.key li{display:flex;gap:8px}.key b{min-width:14px}.key span:last-child{margin-left:auto;color:var(--dim);white-space:nowrap}
 .heat{border-collapse:collapse;width:100%}
-.heat th{font-size:12px;font-weight:500;color:var(--dim);padding:2px 6px 8px;vertical-align:bottom;text-align:center}.heat th small{display:block;font-size:10px;opacity:.75}
-.heat td{text-align:center;padding:6px 4px;min-width:56px;border-top:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
-.heat td:first-child{text-align:left;white-space:nowrap;font-size:13px;padding-right:12px}
-.ok{color:var(--dim);opacity:.55}.miss{display:inline-block;min-width:36px;border-radius:6px;padding:1px 6px;font-weight:700;background:color-mix(in srgb,var(--bad) var(--f),transparent)}
+.heat th{font-size:12px;font-weight:500;color:var(--dim);padding:2px 6px 8px;vertical-align:bottom;text-align:center}.heat th small{display:block;font-size:11px;font-weight:400}
+.heat td{text-align:center;padding:7px 4px;border-top:1px solid var(--line);font-size:12px;font-variant-numeric:tabular-nums}
+.heat td:first-child{text-align:left;padding-left:0;white-space:nowrap;font-size:13px}
+.ok{display:inline-block;width:12px;height:12px;color:var(--dim);vertical-align:middle}
+.miss{display:inline-block;min-width:36px;border-radius:4px;padding:1px 6px;font-weight:700;background:color-mix(in srgb,var(--bad) var(--f),transparent)}
+.breaks{margin:0}.breaks div{padding:8px 0;border-top:1px solid var(--line)}.breaks dt{font-weight:600;font-size:14px}.breaks dd{margin:2px 0 0;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 14px}.breaks dd .miss{color:var(--ink);min-width:0;margin-left:4px}
+details{margin-top:56px}summary{cursor:pointer;font-weight:600}
 .runs{border-collapse:collapse;width:100%;font-size:13px}.runs td,.runs th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
-summary{cursor:pointer;font-weight:700}a{color:var(--a)}
-#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:8px;font-size:13px;z-index:10;white-space:pre-line;max-width:min(340px,calc(100vw - 32px))}.help{cursor:help}
-@media (max-width:600px){.vs select{font-size:12px}.vs{grid-template-columns:repeat(2,minmax(0,1fr))}.vs label:last-child{grid-column:2}.box{padding:14px}}
-/* Too narrow for all the columns: name and pass rate only. */
-@media (max-width:1250px){.row{grid-template-columns:22px minmax(0,1fr) 68px;row-gap:4px}.row .m,.row.head{display:none}.row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:6px;font-size:13px;z-index:10;white-space:pre-line;max-width:min(340px,calc(100vw - 32px))}
+
+/* Too narrow for a column each: every row stacks and names its own numbers. */
+@media (max-width:1120px){
+  .row{grid-template-columns:22px minmax(0,1fr) auto;gap:6px 8px;align-items:start}.row.head{display:none}
+  .row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}
+  .ms{display:grid;grid-column:2/-1;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px 12px;font-size:13px}
+  .m{text-align:left}.m em{display:block}}
+@media (max-width:600px){
+  .vs{grid-template-columns:minmax(0,1fr);gap:4px}.vs label:first-child{grid-column:1}.vs select{padding:4px 0}
+  .duel{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}
+  .seg button{min-height:40px}.pick button{width:34px;height:34px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1>Radaiko's leaderboard<br><span>Which model actually ships?</span></h1>
-  <p class="sub">Models and coding harnesses on private Rust and UI tasks, graded by hidden tests.</p>
-  <div class="facts" id="tiles"></div>
+  <h1>Radaiko's leaderboard <span>Which model actually ships?</span></h1>
+  <p class="facts" id="tiles">Rust, UI and CRUST-bench coding tasks, graded by hidden tests.</p>
 </div></header>
-<nav><div class="wrap" style="padding-bottom:0" id="tabs"></div></nav>
+<nav><div class="wrap" id="tabs"></div></nav>
 <main class="wrap" id="main">Loading…</main>
 <div id="tip" hidden></div>
 <script>
@@ -153,24 +165,25 @@ const PILLS = {
 };
 const pill = t => {
   const about = PILLS[t] ?? (t.startsWith("effort ") ? "Reasoning effort the model was asked to use: more effort means more thinking before it answers." : null);
-  return about ? `<span class="chip help" data-tip="${esc(about)}">${esc(t)}</span>` : `<span class="chip">${esc(t)}</span>`;
+  return about ? `<span class="help" data-tip="${esc(about)}">${esc(t)}</span>` : `<span>${esc(t)}</span>`;
 };
 
-function harnessChip(name) {
-  const about = HARNESS[name];
-  return about ? `<span class="chip help" data-tip="${esc(about)}">${esc(name)}</span>` : `<span class="chip">${esc(name)}</span>`;
-}
+// The harness is only worth naming when there is more than one.
+const harnessNote = name => new Set(runs.map(r => r.harness)).size > 1 ? `<span class="help" data-tip="${esc(HARNESS[name] ?? name)}">${esc(name)}</span>` : "";
 
 const tokens = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + "M" : Math.round(n / 1000) + "k";
-const sizeChip = (label, n, about) => `<span class="chip help" data-tip="${esc(`${about}\n${n.toLocaleString("en")} tokens`)}">${label} ${tokens(n)}</span>`;
+const sizeChip = (label, n, about) => `<span class="help" data-tip="${esc(`${about}\n${n.toLocaleString("en")} tokens`)}">${label} ${tokens(n)}</span>`;
+const CONTEXT = "Context window: how many tokens the model can read, prompt and history together. Higher is better.";
+const OUTPUT = "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs. Higher is better.";
+// A number in a row. The name shows only where there are no column heads.
+const cell = (name, html) => `<span class="m"><em>${term(name)}</em> ${html}</span>`;
 
 // A variant under its model's line only names what sets it apart.
 function row(c, rank, chips, output, extra = "") {
-  return `<div class="row ${extra} ${pick.A === c.id ? "isA" : pick.B === c.id ? "isB" : ""}">
-    <b class="pos">${rank}</b><div class="who">${extra ? "" : `<span class="name" title="${esc(base(c))}">${esc(nameOf(c))}</span>`}<div class="chips">${harnessChip(c.harness)}${chips.map(pill).join("")}${extra ? "" : sizeChip("in", c.context, "Context window: how many tokens the model can read, prompt and history together. Higher is better.") + sizeChip("out", output, "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs. Higher is better.")}</div></div>
-    <div class="score" data-tip="${c.passed} of ${c.list.length} runs passed"><div class="bar"><i style="width:${c.pass}%"></i></div><b>${num(c.pass, 0, "%")}</b></div>
-    <span class="m"><b>${num(c.score, 1)}</b></span><span class="m">${num(c.requests, 1)}</span>${c.levels.map((v, i) => `<span class="m">${num(v, 0, "%")}</span>`).join("")}<span class="m">${num(c.tests, 0, "%")}</span>
-    <span class="m">${num(c.quality, 0)}</span><span class="m">${money(c)}</span><span class="m">${num(c.secs, 0, "s")}</span>
+  return `<div class="row ${extra}">
+    <b class="pos">${rank}</b><div class="who">${extra ? "" : `<span class="name" title="${esc(base(c))}">${esc(nameOf(c))}</span>`}<div class="meta">${harnessNote(c.harness)}${chips.map(pill).join("")}${extra ? "" : sizeChip("in", c.context, CONTEXT) + sizeChip("out", output, OUTPUT)}</div></div>
+    ${spread([c])}
+    <div class="ms">${cell("Score", `<b>${num(c.score, 1)}</b>`)}${cell("Requests", num(c.requests, 1))}${c.levels.map((v, i) => cell(cap(LEVELS[i]), num(v, 0, "%"))).join("")}${cell("Tests", num(c.tests, 0, "%"))}${cell("Quality", num(c.quality, 0))}${cell("Cost/run", money(c))}${cell("Time/run", num(c.secs, 0, "s"))}</div>
     <span class="pick">${["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("")}</span></div>`;
 }
 
@@ -199,13 +212,12 @@ function spread(list) {
 // One line for a model: the spread over its configurations, ranked by the best one.
 function summary(name, list, rank) {
   const best = list[0], isOpen = open.has(name), all = f => list.map(f);
-  const paid = list.filter(c => !c.local);
+  const paid = list.filter(c => !c.local), scores = range(all(c => c.score), v => v.toFixed(1));
   const chips = [...(best.knownAs ? [best.knownAs] : []), ...(list.every(c => c.local) ? ["local"] : []), ...(best.full ? [] : ["partial"])];
-  return `<div class="row sum">
-    <b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(name)}">${esc(nameOf(best))}</span><div class="chips"><button class="more" data-open="${esc(name)}" aria-expanded="${isOpen}">${isOpen ? "▾" : "▸"} ${list.length} variants</button>${chips.map(pill).join("")}${sizeChip("in", Math.max(...all(c => c.context)), "Context window: how many tokens the model can read, prompt and history together. Higher is better.")}${sizeChip("out", Math.max(...all(c => c.output)), "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs. Higher is better.")}</div></div>
+  return `<div class="row">
+    <b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(name)}">${esc(nameOf(best))}</span><div class="meta"><button class="more" data-open="${esc(name)}" aria-expanded="${isOpen}">${list.length} variants<i class="chev"></i></button>${chips.map(pill).join("")}${sizeChip("in", Math.max(...all(c => c.context)), CONTEXT)}${sizeChip("out", Math.max(...all(c => c.output)), OUTPUT)}</div></div>
     ${spread(list)}
-    <span class="m"><b>${num(best.score, 1)}</b><small>${range(all(c => c.score), v => v.toFixed(0))}</small></span><span class="m">${range(all(c => c.requests), v => v.toFixed(1))}</span>${LEVELS.map((l, i) => `<span class="m">${range(all(c => c.levels[i]), v => v.toFixed(0), "%")}</span>`).join("")}<span class="m">${range(all(c => c.tests), v => v.toFixed(0), "%")}</span>
-    <span class="m">${range(all(c => c.quality), v => v.toFixed(0))}</span><span class="m">${paid.length ? range(paid.map(c => c.cost), v => "$" + v.toFixed(3)) : "local"}</span><span class="m">${range(all(c => c.secs), v => v.toFixed(0), "s")}</span>
+    <div class="ms">${cell("Score", `<b>${num(best.score, 1)}</b>${scores.includes("–") ? `<small>${scores.replace("<wbr>", "")}</small>` : ""}`)}${cell("Requests", range(all(c => c.requests), v => v.toFixed(1)))}${LEVELS.map((l, i) => cell(cap(l), range(all(c => c.levels[i]), v => v.toFixed(0), "%"))).join("")}${cell("Tests", range(all(c => c.tests), v => v.toFixed(0), "%"))}${cell("Quality", range(all(c => c.quality), v => v.toFixed(0)))}${cell("Cost/run", paid.length ? range(paid.map(c => c.cost), v => "$" + v.toFixed(3)) : "local")}${cell("Time/run", range(all(c => c.secs), v => v.toFixed(0), "s"))}</div>
     <span></span></div>`;
 }
 
@@ -226,14 +238,16 @@ function board(all) {
   if (rank < shown.length) shown.splice(rank, 0, `<div class="divider">Not ranked yet · fewer than 3 runs on some tasks</div>`);
   const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
   const views = `<div class="views"><span class="seg">${[["compact", "Compact"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</span></div>`;
-  const about = view === "compact" ? "One line per model, placed by its best variant." : "Every harness and effort level on its own.";
-  return `<p class="sub">${about} Ranked by ${term("score", "Score")} once every task has 3 runs.</p>${views}<div class="box board">${head}${shown.join("")}${more}</div>`;
+  const about = view === "compact" ? "One line per model, placed by its best variant." : "Every variant on its own.";
+  const one = [...new Set(runs.map(r => r.harness))];
+  const agent = one.length === 1 ? ` All runs use the <span class="term" data-tip="${esc(HARNESS[one[0]] ?? one[0])}">${esc(one[0])} agent</span>.` : "";
+  return `<p class="sub">${about} Ranked by ${term("score", "Score")} once every task has 3 runs.${agent}</p>${views}<div class="board">${head}${shown.join("")}${more}</div>`;
 }
 
-// The better of two values gets a dot in its side's colour.
+// The better of two values is bold.
 function duel(label, a, b, fmt, { low = false, about } = {}) {
   const wins = (x, y) => x !== null && y !== null && x !== y && (x < y) === low;
-  return `<div class="duel"><span><span class="${wins(a, b) ? "win" : ""}">${fmt(a)}</span></span><span class="label">${about ? term(label, about) : esc(label)}</span><span><span class="${wins(b, a) ? "win b" : ""}">${fmt(b)}</span></span></div>`;
+  return `<div class="duel"><span class="label">${about ? term(label, about) : esc(label)}</span><span class="${wins(a, b) ? "win" : ""}">${fmt(a)}</span><span class="${wins(b, a) ? "win" : ""}">${fmt(b)}</span></div>`;
 }
 
 function versus(all, tasks) {
@@ -248,25 +262,27 @@ function versus(all, tasks) {
     ["Requests", "requests", v => num(v, 1), "Requests", true], ["Hidden tests", "tests", v => num(v, 0, "%"), "Tests"],
     ["Quality", "quality", v => num(v, 0), "Quality"], ["Time per run", "secs", v => num(v, 0, " s"), "Time/run", true],
     ...(a.local || b.local ? [] : [["Cost per run", "cost", v => "$" + num(v, 4), "Cost/run", true]]),
-  ];
+  ].filter(([, key]) => a[key] !== null || b[key] !== null);
   const better = (x, y, low) => x !== null && y !== null && x !== y && (x < y) === !!low;
   const won = (x, y) => rows.filter(([, key, , , low]) => better(x[key], y[key], low)).length;
   // Tasks with the same result on both sides are only counted.
   const score = (c, t) => mean(c.by[t].map(r => 100 * r.tests_passed / r.tests_total));
   const differ = shared.filter(t => Math.round(score(A, t)) !== Math.round(score(B, t)));
   const same = shared.length - differ.length;
-  const body = shared.length ? `<p class="tally">${shared.length} shared task${shared.length === 1 ? "" : "s"} · better on ${won(a, b)} of ${rows.length} measures on the left, ${won(b, a)} on the right</p>` +
-    rows.map(([label, key, fmt, about, low]) => duel(label, a[key], b[key], fmt, { low, about })).join("") +
-    `<h3>Task by task, hidden tests passed</h3>` + differ.map(t => duel(t, score(A, t), score(B, t), v => num(v, 0, "%"))).join("") +
-    (same ? `<p class="tally">${differ.length ? `The same on the other ${same}` : `The same on all ${same}`} task${same === 1 ? "" : "s"}.</p>` : "")
+  const s = n => n === 1 ? "" : "s";
+  const tasksBody = differ.length ? `<h3>Tasks that differ, hidden tests passed</h3>` + differ.map(t => duel(t, score(A, t), score(B, t), v => num(v, 0, "%"))).join("") +
+    (same ? `<p class="tally">Same result on the other ${same} task${s(same)}.</p>` : "")
+    : `<p class="tally">Same hidden-test result on all ${same} task${s(same)}.</p>`;
+  const body = shared.length ? rows.map(([label, key, fmt, about, low]) => duel(label, a[key], b[key], fmt, { low, about })).join("") +
+    `<p class="tally">Better on ${won(a, b)} of ${rows.length} measures on the left, ${won(b, a)} on the right, over ${shared.length} shared task${s(shared.length)}.</p>` + tasksBody
     : `<p class="tally">These two have no task in common yet.</p>`;
-  return `<div class="box"><div class="h2h"><div class="vs"><label><select data-side="A" aria-label="Configuration A">${options(A.id)}</select></label><label><select data-side="B" aria-label="Configuration B">${options(B.id)}</select></label></div>${body}</div></div>`;
+  return `<div class="h2h"><div class="vs"><label><select data-side="A" aria-label="Configuration A">${options(A.id)}</select></label><label><select data-side="B" aria-label="Configuration B">${options(B.id)}</select></label></div>${body}</div>`;
 }
 
 function map(all) {
   const list = all.filter(c => axis === "secs" || !c.local);
   const page = document.documentElement.clientWidth, cols = innerWidth >= 1500 ? 2 : 1, inner = page - 2 * Math.min(48, Math.max(16, page * .03));
-  const W = Math.max(640, Math.round((inner - 24 * (cols - 1)) / cols - 38)), H = innerWidth >= 1500 ? 440 : 340, L = 48, R = 24, T = 20, Bm = 46;
+  const W = Math.max(280, Math.round((inner - 48 * (cols - 1)) / cols)), narrow = W < 640, H = narrow ? 240 : 280, L = 40, R = narrow ? 36 : 24, T = 20, Bm = 46;
   const max = Math.max(...list.map(c => c[axis]), 1e-9) * 1.1;
   const x = v => L + (W - L - R) * v / max, floor = Math.max(0, Math.floor((Math.min(...list.map(c => c.pass)) - 5) / 10) * 10);
   const low = Math.min(floor, 80), step = 100 - low <= 30 ? 5 : 100 - low <= 60 ? 10 : 25;
@@ -278,10 +294,10 @@ function map(all) {
   const taken = at.map(p => [p.px - 10, p.py - 10, p.px + 10, p.py + 10]);
   const free = b => b[0] >= L && b[2] <= W && b[1] >= 2 && b[3] <= H - Bm &&
     !taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
-  const points = at.map(({ c, px, py }) => {
+  const points = at.map(({ c, px, py }, i) => {
     const col = pick.A === c.id ? "var(--a)" : pick.B === c.id ? "var(--b)" : "var(--other)";
     const effort = c.effort === "default" ? "" : c.effort;
-    const label = [nameOf(c), c.harness, effort].filter(Boolean).join(" · ");
+    const label = narrow ? String(i + 1) : short(c, all);
     const w = label.length * 6.7;
     const spots = [0, 18, -18, 36, -36, 54, -54, 72, -72, 90].flatMap(dy => [
       { dy, tx: px + 14, anchor: "start", box: [px + 12, py + dy - 8, px + 14 + w, py + dy + 8] },
@@ -295,25 +311,34 @@ function map(all) {
       <text x="${spot.tx}" y="${py + spot.dy + 4}" text-anchor="${spot.anchor}">${esc(label)}</text></g>`;
   }).join("");
   const grid = marks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("") +
-    [0, .25, .5, .75, 1].map(f => `<text x="${x(max * f)}" y="${H - 24}" text-anchor="middle">${axis === "secs" ? (max * f).toFixed(0) + " s" : "$" + (max * f).toFixed(4)}</text>`).join("");
-  return `<div class="box chart"><span class="seg"><button data-axis="secs" aria-pressed="${axis === "secs"}">Time</button><button data-axis="cost" aria-pressed="${axis === "cost"}">Cost</button></span>
-    <span class="dim" style="font-size:13px">&nbsp; Up and left is better${low ? ` · axis starts at ${low}%` : ""}${axis === "cost" ? " · without local models" : ""}</span>
-    <div class="scroll"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass rate against ${axis === "secs" ? "time" : "cost"} per run">${grid}${points}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${axis === "secs" ? "time" : "API cost"} per run</text></svg></div></div>`;
+    (narrow ? [0, .5, 1] : [0, .25, .5, .75, 1]).map(f => `<text x="${x(max * f)}" y="${H - 24}" text-anchor="middle">${axis === "secs" ? (max * f).toFixed(0) + " s" : "$" + (max * f).toFixed(4)}</text>`).join("");
+  const key = !narrow ? "" : `<ol class="key">${list.map((c, i) => `<li><b>${i + 1}</b><span>${esc(short(c, all))}</span><span>${num(c.pass, 0, "%")} · ${axis === "secs" ? num(c.secs, 0, " s") : money(c)}</span></li>`).join("")}</ol>`;
+  return `<span class="seg"><button data-axis="secs" aria-pressed="${axis === "secs"}">Time</button><button data-axis="cost" aria-pressed="${axis === "cost"}">Cost</button></span>
+    <p class="sub">Up and left is better${low ? `. Axis starts at ${low}%` : ""}${axis === "cost" ? ". Local models are left out" : ""}.</p>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass rate against ${axis === "secs" ? "time" : "cost"} per run">${grid}${points}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${axis === "secs" ? "time" : "API cost"} per run</text></svg>${key}`;
 }
 
+const CHECK = `<svg class="ok" viewBox="0 0 12 12" role="img" aria-label="all passed"><path d="M2 6.5l2.6 2.6L10 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+
+// A grid of tasks where it fits; on a small screen, only what each one missed.
 function heat(all, tasks) {
-  const level = t => all.flatMap(c => c.by[t] ?? [])[0]?.level;
-  return `<div class="box scroll"><table class="heat"><tr><th></th>${tasks.map(t => `<th>${esc(t.replace(/^(rs|ui|crust)-/, ""))}<small>${esc(level(t))}</small></th>`).join("")}</tr>${all.map(c =>
+  const level = t => all.flatMap(c => c.by[t] ?? [])[0]?.level, bare = t => t.replace(/^(rs|ui|crust)-/, "");
+  const count = (c, t) => { const l = c.by[t]; return { ok: l.filter(r => r.status === "passed").length, n: l.length }; };
+  const miss = ({ ok, n }) => `<span class="miss" style="--f:${Math.round(15 + 45 * (1 - ok / n))}%">${ok}/${n}</span>`;
+  if (innerWidth < 1000) return `<dl class="breaks">${all.map(c => {
+    const run = tasks.filter(t => c.by[t]), missed = run.filter(t => count(c, t).ok < count(c, t).n);
+    return `<div><dt>${esc(short(c, all))}</dt><dd>${missed.length ? missed.map(t => `<span>${esc(bare(t))} (${esc(level(t))}) ${miss(count(c, t))}</span>`).join("") : `Passed every run of ${run.length} task${run.length === 1 ? "" : "s"}.`}</dd></div>`;
+  }).join("")}</dl>`;
+  return `<div class="scroll"><table class="heat"><tr><th></th>${tasks.map(t => `<th>${esc(bare(t))}<small>${esc(level(t))}</small></th>`).join("")}</tr>${all.map(c =>
     `<tr><td>${esc(short(c, all))}</td>${tasks.map(t => {
-      const l = c.by[t];
-      if (!l) return `<td class="dim">–</td>`;
-      const ok = l.filter(r => r.status === "passed").length, f = 1 - ok / l.length;
-      return `<td data-tip="${esc(`${title(c)}\n${t}: ${ok}/${l.length} passed`)}">${f ? `<span class="miss" style="--f:${Math.round(15 + 45 * f)}%">${ok}/${l.length}</span>` : `<span class="ok" aria-label="all passed">✓</span>`}</td>`;
+      if (!c.by[t]) return `<td class="dim">–</td>`;
+      const r = count(c, t);
+      return `<td data-tip="${esc(`${title(c)}\n${t}: ${r.ok}/${r.n} passed`)}">${r.ok < r.n ? miss(r) : CHECK}</td>`;
     }).join("")}</tr>`).join("")}</table></div>`;
 }
 
 function table() {
-  return `<details class="box" style="margin-top:40px"><summary>All ${runs.length} runs</summary><p><a href="data/runs.json">Download the data (JSON)</a></p><div class="scroll"><table class="runs">
+  return `<details><summary>All ${runs.length} runs</summary><p><a href="data/runs.json">Download the data (JSON)</a></p><div class="scroll"><table class="runs">
     <tr><th>Started (UTC)</th><th>Model</th><th>Served model</th><th>Harness</th><th>Task</th><th>Status</th><th>Failure</th><th>Tests</th><th>Requests</th><th>Limits</th></tr>${[...runs].reverse().map(r =>
     `<tr><td>${esc(r.started_at)}</td><td>${esc(r.model)}</td><td>${esc(r.real_model)} ${esc(r.quantization)}</td><td>${esc(r.harness)} ${esc(r.harness_version)}</td><td>${esc(r.task)}${r.current ? "" : " (old version)"}</td><td>${esc(r.status)}</td><td>${esc(r.failure)}</td><td>${r.tests_passed}/${r.tests_total}</td><td>${r.requests}</td><td>${r.limit_requests} req · ${r.limit_seconds / 60} min · ${Math.round(r.limit_output / 1000)}k</td></tr>`).join("")}</table></div></details>`;
 }
@@ -328,14 +353,14 @@ function render() {
   const all = configs(list, tasks);
   if (!all.some(c => c.id === pick.A)) pick.A = all[0]?.id;
   if (!all.some(c => c.id === pick.B) || pick.B === pick.A)
-    pick.B = (all.find(c => c.id !== pick.A && c.model !== all.find(x => x.id === pick.A).model) ?? all.find(c => c.id !== pick.A))?.id;
+    pick.B = (all.find(c => base(c) !== base(all.find(x => x.id === pick.A))) ?? all.find(c => c.id !== pick.A))?.id;
   document.getElementById("tabs").innerHTML = `<span class="seg">${MODES.map(m => `<button data-mode="${m}" aria-pressed="${m === mode}">${m}</button>`).join("")}</span>`;
   const about = mode !== "CRUST-bench" ? "" : `<p class="sub">Six projects from <a href="https://github.com/anirudhkhatry/CRUST-bench">CRUST-bench</a>: rewrite a C library in safe Rust. As in the original, the model can see the tests. Easy, medium and hard follow the size of the C code.</p>`;
   document.getElementById("main").innerHTML = !all.length ? about + `<p class="dim">No scored runs yet.</p>` + table() :
     about + `<h2>Leaderboard</h2>${board(all)}
-     <div class="duo"><section><h2>Head to head</h2><p class="sub">A dot marks the better value.</p>${versus(all, tasks)}</section>
+     <div class="duo"><section><h2>Head to head</h2><p class="sub">The better value is bold.</p>${versus(all, tasks)}</section>
      <section><h2>Speed and value</h2><p class="sub">Pass rate against what a run takes.</p>${map(all)}</section>
-     <section><h2>Where they break</h2><p class="sub">✓ = every run passed. Otherwise passed / runs.</p>${heat(all, tasks)}</section></div>${table()}`;
+     <section><h2>Where they break</h2><p class="sub">Numbers are runs passed out of runs, shown where not every run passed.</p>${heat(all, tasks)}</section></div>${table()}`;
 }
 
 let width = innerWidth;
@@ -368,9 +393,7 @@ document.addEventListener("pointerdown", showTip);
 
 fetch("data/runs.json", { cache: "no-cache" }).then(r => r.json()).then(data => {
   runs = data;
-  document.getElementById("tiles").innerHTML = [[runs.length, "runs"], [new Set(runs.map(r => `${r.real_model}|${r.quantization}`)).size, "models"],
-    [new Set(runs.map(r => r.task)).size, "tasks"], [runs.map(r => r.started_at).sort().at(-1)?.slice(0, 10) ?? "–", "latest run"]]
-    .map(([v, l]) => `<span><b>${esc(v)}</b>${l}</span>`).join("");
+  document.getElementById("tiles").textContent += ` ${runs.length} runs, latest ${runs.map(r => r.started_at).sort().at(-1)?.slice(0, 10) ?? "–"}.`;
   render();
 }).catch(err => { console.error(err); document.getElementById("main").textContent = "Could not load the results."; });
 </script>
