@@ -4,61 +4,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Radaiko's leaderboard: which model actually ships?</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%2316161d%27/%3E%3Crect%20x%3D%275%27%20y%3D%2715%27%20width%3D%276%27%20height%3D%2712%27%20rx%3D%271.5%27%20fill%3D%27%23338ced%27/%3E%3Crect%20x%3D%2713%27%20y%3D%276%27%20width%3D%276%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%238b5cf6%27/%3E%3Crect%20x%3D%2721%27%20y%3D%2719%27%20width%3D%276%27%20height%3D%278%27%20rx%3D%271.5%27%20fill%3D%27%23e76624%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%230b7a70%27/%3E%3Crect%20x%3D%275%27%20y%3D%2715%27%20width%3D%276%27%20height%3D%2712%27%20rx%3D%271.5%27%20fill%3D%27%236fd8cb%27/%3E%3Crect%20x%3D%2713%27%20y%3D%276%27%20width%3D%276%27%20height%3D%2721%27%20rx%3D%271.5%27%20fill%3D%27%23ffffff%27/%3E%3Crect%20x%3D%2721%27%20y%3D%2719%27%20width%3D%276%27%20height%3D%278%27%20rx%3D%271.5%27%20fill%3D%27%233ccfbd%27/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;
   --page:light-dark(#fff,#111115);--card:var(--page);--ink:light-dark(#17181d,#eeeef2);--dim:light-dark(#5f6270,#9c9eab);
   --line:light-dark(#e6e7eb,#27282f);--track:light-dark(#eceded,#24252c);--other:light-dark(#777b88,#80848f);--accent:light-dark(#0b7a70,#3ccfbd);
-  --bad:light-dark(#d93a3a,#ef5350);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
+  --band:light-dark(#0b7a70,#0a5f57);--bad:light-dark(#d93a3a,#ef5350);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{padding-inline:clamp(16px,3vw,48px)}
 main{padding-bottom:64px}
-header{padding:40px 0 32px;background:light-dark(#0b7a70,#0a5f57);color:#fff}
-h1{font-size:clamp(32px,4.5vw,52px);line-height:1.08;margin:0 0 12px;letter-spacing:-.03em;font-weight:850}h1 span{display:block;font-weight:400;letter-spacing:-.02em}
+.verdict{font-size:clamp(19px,2.2vw,27px);line-height:1.35;font-weight:700;letter-spacing:-.015em;margin:28px 0 8px;max-width:46em;text-wrap:balance}
+header{padding:14px 0 6px;background:var(--band);color:#fff}header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px}
+h1{font-size:22px;line-height:1.3;margin:0;letter-spacing:-.015em;font-weight:800}h1 span{font-weight:400;margin-left:8px;display:inline-block}
 header .facts{color:#e6f6f4}
 h2{font-size:17px;margin:56px 0 4px;letter-spacing:-.01em}
 h3{font-size:13px;margin:24px 0 4px}
 .dim{color:var(--dim)}.sub,.facts{margin:0 0 16px;color:var(--dim);font-size:13px}.facts{margin:0}
-main>.sub:first-child{margin-top:20px}
+main>.sub:first-child{margin-top:20px}.basis{margin:0 0 4px;font-size:13px;color:var(--dim)}
 a{color:var(--accent)}
-nav{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:5;background:var(--band)}
 button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .seg{display:inline-flex;gap:20px}.seg button{font-size:14px;color:var(--dim);padding:6px 0;border-bottom:2px solid transparent}
 .seg button:hover{color:var(--accent)}.seg button[aria-pressed=true]{color:var(--accent);font-weight:700;border-bottom:3px solid var(--accent)}
-nav .seg button{padding:12px 0 10px;margin-bottom:-1px}
-.views{margin-bottom:8px}
+nav .seg button{color:#e6f6f4;padding:8px 0 7px;min-width:36px}nav .seg button:hover,nav .seg button[aria-pressed=true]{color:#fff}nav .seg button[aria-pressed=true]{border-bottom-color:#fff}
+.views{margin:16px 0 4px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-.row{display:grid;grid-template-columns:22px minmax(230px,3fr) minmax(130px,2fr) repeat(9,minmax(46px,.5fr)) 56px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.row.head{font-size:12px;color:var(--dim);padding:6px 0}
-.ms{display:contents}.m{text-align:right;font-variant-numeric:tabular-nums}.m em{display:none;font-style:normal;font-size:12px;color:var(--dim)}
-.m small{display:block;white-space:nowrap;font-size:11px;color:var(--dim)}
-.pos{color:var(--dim);font-weight:400}
-.who{overflow-wrap:anywhere}.name{display:block;font-weight:600}
-.meta{display:flex;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim)}.meta>*+*::before{content:"·";margin:0 6px;display:inline-block}
-.sub-row{font-size:13px}.sub-row .who{padding-left:14px}
-.more{color:var(--accent);font-size:12px;font-weight:700}
-.chev{display:inline-block;width:6px;height:6px;margin-left:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.line{display:grid;grid-template-columns:22px minmax(200px,2fr) minmax(150px,1.4fr) 64px minmax(110px,1fr) minmax(110px,1fr) 84px;gap:16px;align-items:center;padding:12px 0}
+.entry{border-top:1px solid var(--line)}.board>:last-child{border-bottom:1px solid var(--line)}
+.head{font-size:12px;color:var(--dim);padding:6px 0}
+.pos{color:var(--dim);font-weight:400}.who{overflow-wrap:anywhere;min-width:0}.name{display:block;font-weight:700;font-size:16px}
+.note{display:block;font-size:12px;color:var(--dim)}
+.marks{display:flex;flex-wrap:wrap;gap:3px}.marks i{width:15px;height:15px;border-radius:3px;background:var(--accent)}
+.marks i.some{background:linear-gradient(var(--track) 50%,var(--bad) 50%)}.marks i.zero{background:none;border:2px solid var(--bad)}.marks i.none{background:none;border:1px dashed var(--dim)}
+.pass{font-weight:700;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.meter{font-variant-numeric:tabular-nums}.meter u{display:block;height:4px;border-radius:2px;background:var(--other);margin-top:4px;min-width:2px}
+.head .pass{font-size:12px;font-weight:400}.pass small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.line em{display:none;font-style:normal;font-weight:400;font-size:12px;color:var(--dim)}
+.more{justify-self:end;min-height:32px;color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}
+.chev{display:inline-block;width:6px;height:6px;margin:0 2px 0 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .more[aria-expanded=true] .chev{transform:translateY(1px) rotate(225deg)}
-.term,.help{cursor:help}.term{text-decoration:underline dotted var(--accent);text-underline-offset:3px}
-.divider{margin:24px 0 0;font-size:12px;color:var(--dim)}
-.score{display:flex;align-items:center;gap:10px}.score b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
-.spread{position:relative;flex:1;height:14px;margin:0 6px;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
-.spread u,.spread i{position:absolute;left:0;top:4px;height:6px;border-radius:3px;background:var(--accent)}.spread i{border-radius:0 3px 3px 0;opacity:.4}
-.spread s{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--page)}
-.spread s.part{background:var(--other)}.spread s.isA{background:var(--a)}.spread s.isB{background:var(--b)}
-.pick{display:flex;justify-content:flex-end;gap:2px}.pick button{width:26px;height:26px;border:1px solid var(--accent);border-radius:4px;font-size:12px;color:var(--accent)}
+.detail{padding:0 0 12px 38px}.variant{border-top:1px solid var(--line);padding:4px 0 8px}
+.variant .line{margin-left:-38px;padding:8px 0}.variant .name{font-size:14px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;font-size:13px}.stats dt{color:var(--dim);font-size:12px}.stats dd{margin:0;font-variant-numeric:tabular-nums}
+.pick{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;color:var(--dim)}.pick button{min-width:44px;height:28px;padding:0 8px;border:1px solid var(--accent);border-radius:4px;color:var(--accent)}
 .pick button[aria-pressed=true]{background:var(--accent);color:var(--page);font-weight:700}
-.head>.term:last-child{text-align:right}
-
+.under{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;margin:10px 0 0;font-size:13px;color:var(--dim)}.under .marks{display:inline-flex;vertical-align:-2px;margin-right:4px}.under .marks i{width:11px;height:11px}
+.link{color:var(--accent);font-weight:700;min-height:28px}
+.divider{margin:24px 0 8px;font-size:12px;color:var(--dim)}
+.term,.help{cursor:help}.term{text-decoration:underline dotted var(--accent);text-underline-offset:3px}
 .duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}
-@media (min-width:1500px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section:last-child{grid-column:1/-1}}
+@media (min-width:1200px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section:last-child{grid-column:1/-1}}
 .h2h{max-width:760px}
-.vs,.duel{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:12px;align-items:center}
+.vs,.duel{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:12px;align-items:center}
 .vs{padding-bottom:6px}.vs label{display:flex;align-items:center;min-width:0;cursor:pointer}.vs label:first-child{grid-column:2}
 .vs label::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--a)}.vs label+label::before{background:var(--b)}
 .vs label::after{content:"";flex:none;width:5px;height:5px;margin-left:6px;border:solid var(--dim);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
-.vs select{appearance:none;field-sizing:content;min-width:0;max-width:100%;font-size:14px;font-weight:600;text-overflow:ellipsis}option{background:var(--page);color:var(--ink)}
+.vs select{appearance:none;field-sizing:content;min-width:0;max-width:100%;font-size:13px;font-weight:600;text-overflow:ellipsis}option{background:var(--page);color:var(--ink)}
 .duel{padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.duel>span{padding-left:14px}
 .duel .label{padding:0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}.duel .win{font-weight:700}
 .tally{color:var(--dim);font-size:13px;margin:12px 0 0}
@@ -77,22 +79,23 @@ details{margin-top:56px}summary{cursor:pointer;font-weight:600}
 .runs{border-collapse:collapse;width:100%;font-size:13px}.runs td,.runs th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left;white-space:nowrap}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--page);padding:6px 10px;border-radius:6px;font-size:13px;z-index:10;white-space:pre-line;max-width:min(340px,calc(100vw - 32px))}
 
-/* Too narrow for a column each: every row stacks and names its own numbers. */
-@media (max-width:1120px){
-  .row{grid-template-columns:22px minmax(0,1fr) auto;gap:6px 8px;align-items:start}.row.head{display:none}
-  .row .score{grid-column:2/-1;grid-row:2}.row .pick{grid-column:3;grid-row:1}
-  .ms{display:grid;grid-column:2/-1;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px 12px;font-size:13px}
-  .m{text-align:left}.m em{display:block}}
+/* Narrow: name and button, then the task marks, then three labelled numbers. */
+@media (max-width:920px){
+  .line{grid-template-columns:22px repeat(3,minmax(0,1fr));gap:8px 12px;align-items:start}.head{display:none}
+  .line>.who{grid-column:2/4}.line>.more{grid-column:4;grid-row:1}.line>.marks{grid-column:2/-1;grid-row:2}
+  .line>.pass{grid-column:2;grid-row:3;text-align:left}.line>.meter{grid-column:4;grid-row:3}.line>.pass+.meter{grid-column:3}.line em{display:block}
+  .detail{padding-left:34px}.variant .line{margin-left:-34px}.variant .line>.who{grid-column:2/-1}}
 @media (max-width:600px){
+  h1 span{margin-left:0;display:block}
   .vs{grid-template-columns:minmax(0,1fr);gap:4px}.vs label:first-child{grid-column:1}.vs select{padding:4px 0}
   .duel{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}
-  .seg button{min-height:40px}.pick button{width:34px;height:34px}}
+  .seg button{min-height:40px}.pick button{height:40px}summary{padding:10px 0}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <h1>Radaiko's leaderboard <span>Which model actually ships?</span></h1>
-  <p class="facts" id="tiles">Rust, UI and CRUST-bench coding tasks, graded by hidden tests.</p>
+  <p class="facts" id="tiles">Coding tasks graded by tests.</p>
 </div></header>
 <nav><div class="wrap" id="tabs"></div></nav>
 <main class="wrap" id="main">Loading…</main>
@@ -104,7 +107,8 @@ const group = (a, f) => a.reduce((m, x) => ((m[f(x)] ??= []).push(x), m), {});
 const num = (v, d = 0, u = "") => v === null ? "–" : v.toFixed(d) + u;
 const money = c => c.local ? "local" : "$" + num(c.cost, 4);
 const LEVELS = ["easy", "medium", "hard"], cap = l => l[0].toUpperCase() + l.slice(1);
-let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false, view = "compact";
+let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false, view = "compact", allOpen = false;
+const picks = {};
 const open = new Set();
 const TOP = 10;
 
@@ -148,103 +152,111 @@ const QUALITY = {
   "CRUST-bench": "Not measured for CRUST-bench: there are no reference solutions to compare with.",
 };
 const TIPS = {
-  "Pass rate": "Share of runs that passed every hidden test. Each task counts the same, however often it was run. Higher is better.",
+  "Pass rate": "Share of runs that passed every test. Each task counts the same, however often it was run. Higher is better.",
   Score: "A passed run scores 100, minus up to 10 the more of its 80 requests it used. A failed run scores 0. Averaged over the tasks. Sets the rank. Higher is better.",
   Requests: "How often the model was called in one run, on average. An agent calls it once per step. The limit is 80. Lower is better.",
   Easy: "Pass rate on the easy tasks. Higher is better.",
   Medium: "Pass rate on the medium tasks. Higher is better.",
   Hard: "Pass rate on the hard tasks. Higher is better.",
-  Tests: "Share of hidden tests passed, partly solved runs included. A run only passes when all of them do. Higher is better.",
+  Tests: "Share of tests passed, partly solved runs included. A run only passes when all of them do. Higher is better.",
   "Cost/run": "API list price of the tokens one run used, on average. Through a subscription nothing is billed per run. “local” = runs on our own hardware. Lower is better.",
   "Time/run": "Time the model and harness worked on one run, on average. It depends on the server as much as on the model. Lower is better.",
 };
 const term = (label, key = label) => `<span class="term" data-tip="${esc(key === "Quality" ? QUALITY[mode] : TIPS[key])}">${esc(label)}</span>`;
-const PILLS = {
+const ABOUT = {
   local: "Runs on our own hardware, so there is no price per token.",
   partial: "Some tasks have fewer than 3 runs, so it is not ranked yet.",
   "via subscription": "Run on a Claude subscription. The cost shown is what the API would charge. The connection adds a short header of its own to every prompt.",
 };
-const pill = t => {
-  const about = PILLS[t] ?? (t.startsWith("effort ") ? "Reasoning effort the model was asked to use: more effort means more thinking before it answers." : null);
-  return about ? `<span class="help" data-tip="${esc(about)}">${esc(t)}</span>` : `<span>${esc(t)}</span>`;
-};
-
-// The harness is only worth naming when there is more than one.
-const harnessNote = name => new Set(runs.map(r => r.harness)).size > 1 ? `<span class="help" data-tip="${esc(HARNESS[name] ?? name)}">${esc(name)}</span>` : "";
-
+const help = t => ABOUT[t] ? `<span class="help" data-tip="${esc(ABOUT[t])}">${esc(t)}</span>` : esc(t);
 const tokens = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + "M" : Math.round(n / 1000) + "k";
-const sizeChip = (label, n, about) => `<span class="help" data-tip="${esc(`${about}\n${n.toLocaleString("en")} tokens`)}">${label} ${tokens(n)}</span>`;
 const CONTEXT = "Context window: how many tokens the model can read, prompt and history together. Higher is better.";
 const OUTPUT = "Largest reply allowed, thinking included. Older runs may have had a lower limit; see all runs. Higher is better.";
-// A number in a row. The name shows only where there are no column heads.
-const cell = (name, html) => `<span class="m"><em>${term(name)}</em> ${html}</span>`;
+const price = v => "$" + v.toFixed(v < 0.1 ? 3 : 2);
 
-const picks = c => `<span class="pick">${["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("")}</span>`;
-
-// A variant under its model's line only names what sets it apart.
-function row(c, rank, chips, output, extra = "") {
-  return `<div class="row ${extra}">
-    <b class="pos">${rank}</b><div class="who">${extra ? "" : `<span class="name" title="${esc(base(c))}">${esc(nameOf(c))}</span>`}<div class="meta">${harnessNote(c.harness)}${chips.map(pill).join("")}${extra ? "" : sizeChip("in", c.context, CONTEXT) + sizeChip("out", output, OUTPUT)}</div></div>
-    ${spread([c])}
-    <div class="ms">${cell("Score", `<b>${num(c.score, 1)}</b>`)}${cell("Requests", num(c.requests, 1))}${c.levels.map((v, i) => cell(cap(LEVELS[i]), num(v, 0, "%"))).join("")}${cell("Tests", num(c.tests, 0, "%"))}${cell("Quality", num(c.quality, 0))}${cell("Cost/run", money(c))}${cell("Time/run", num(c.secs, 0, "s"))}</div>
-    ${picks(c)}</div>`;
+// One square per task, easiest first.
+function marks(c, tasks) {
+  return `<span class="marks" role="img" aria-label="${esc(tasks.map(t => `${t}: ${c.by[t] ? `${c.by[t].filter(r => r.status === "passed").length} of ${c.by[t].length}` : "not run"}`).join(", "))}">${tasks.map(t => {
+    const l = c.by[t];
+    if (!l) return `<i class="none" data-tip="${esc(`${t}: not run`)}"></i>`;
+    const ok = l.filter(r => r.status === "passed").length;
+    return `<i class="${ok === l.length ? "" : ok ? "some" : "zero"}" data-tip="${esc(`${t} (${l[0].level})\n${ok} of ${l.length} runs passed`)}"></i>`;
+  }).join("")}</span>`;
 }
 
-const chipsOf = c => [...(c.knownAs ? [c.knownAs] : []), "effort " + c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])];
-
-// "low–high" over a model's configurations, or one value when they agree.
-function range(values, fmt, unit = "") {
-  const v = values.filter(x => x !== null);
-  if (!v.length) return "–";
-  const lo = fmt(Math.min(...v)), hi = fmt(Math.max(...v));
-  return (lo === hi ? lo : `${lo}–<wbr>${hi}`) + unit;
+// Pass rate, cost and time: the three numbers on every line.
+function numbers(c, max) {
+  const meter = (name, key, text, value) => `<span class="meter"><em>${term(name)}</em> ${text}${value === null ? "" : `<u style="width:${100 * value / max[key]}%"></u>`}</span>`;
+  return `<span class="pass"><em>${term("Pass rate")}</em> ${num(c.pass, 0, "%")}<small>score ${num(c.score, 1)}</small></span>${meter("Cost/run", "cost", c.local ? "local" : price(c.cost), c.local ? null : c.cost)}${meter("Time/run", "secs", num(c.secs, 0, " s"), c.secs)}`;
 }
 
-// One mark per configuration on a 0–100% track. Marks in the same place share a tooltip.
-function spread(list) {
-  const at = group(list, c => Math.round(c.pass));
-  const values = list.map(c => c.pass), lo = Math.min(...values), hi = Math.max(...values);
-  const marks = Object.entries(at).map(([v, l]) => {
-    const tip = l.map(c => `${c.harness} · ${c.effort}: ${num(c.pass, 0, "%")} passed (${c.passed} of ${c.list.length} runs), score ${num(c.score, 1)}${c.full ? "" : " (partial)"}`).join("\n");
-    const kind = [l.some(c => c.full) ? "" : "part", l.some(c => c.id === pick.A) ? "isA" : l.some(c => c.id === pick.B) ? "isB" : ""].join(" ");
-    return `<s class="${kind}" style="left:${v}%" data-tip="${esc(tip)}"></s>`;
-  }).join("");
-  return `<div class="score"><div class="spread"><u style="width:${lo}%"></u><i style="left:${lo}%;width:${hi - lo}%"></i>${marks}</div><b>${range(values, v => v.toFixed(0), "%")}</b></div>`;
+function variant(c, tasks, max) {
+  const stat = (name, html, label = term(name)) => `<div><dt>${label}</dt><dd>${html}</dd></div>`;
+  const size = (label, about, n) => stat(label, `${tokens(n)}`, `<span class="term" data-tip="${esc(`${about}\n${n.toLocaleString("en")} tokens`)}">${label}</span>`);
+  return `<div class="variant"><div class="line"><span></span><div class="who"><span class="name">effort ${esc(c.effort)}</span>${c.full ? "" : `<span class="note">${help("partial")}</span>`}
+      <span class="pick">Compare on the ${[["A", "left"], ["B", "right"]].map(([k, side]) => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare on the ${side}">${side}</button>`).join("")}</span></div>
+    ${marks(c, tasks)}${numbers(c, max)}<span></span></div>
+    <dl class="stats">${stat("Score", num(c.score, 1))}${stat("Requests", num(c.requests, 1))}${c.levels.map((v, i) => stat(cap(LEVELS[i]), num(v, 0, "%"))).join("")}${stat("Tests", num(c.tests, 0, "%"))}${stat("Quality", num(c.quality, 0))}${size("Context", CONTEXT, c.context)}${size("Max reply", OUTPUT, c.output)}</dl></div>`;
 }
 
-// One line for a model: the spread over its configurations, ranked by the best one.
-function summary(name, list, rank) {
-  const best = list[0], isOpen = open.has(name), all = f => list.map(f);
-  const paid = list.filter(c => !c.local), scores = range(all(c => c.score), v => v.toFixed(1));
-  const chips = [...(best.knownAs ? [best.knownAs] : []), ...(list.every(c => c.local) ? ["local"] : []), ...(best.full ? [] : ["partial"])];
-  return `<div class="row">
-    <b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(name)}">${esc(nameOf(best))}</span><div class="meta"><button class="more" data-open="${esc(name)}" aria-expanded="${isOpen}">${list.length} variants<i class="chev"></i></button>${chips.map(pill).join("")}${sizeChip("in", Math.max(...all(c => c.context)), CONTEXT)}${sizeChip("out", Math.max(...all(c => c.output)), OUTPUT)}</div></div>
-    ${spread(list)}
-    <div class="ms">${cell("Score", `<b>${num(best.score, 1)}</b>${scores.includes("–") ? `<small>${scores.replace("<wbr>", "")}</small>` : ""}`)}${cell("Requests", range(all(c => c.requests), v => v.toFixed(1)))}${LEVELS.map((l, i) => cell(cap(l), range(all(c => c.levels[i]), v => v.toFixed(0), "%"))).join("")}${cell("Tests", range(all(c => c.tests), v => v.toFixed(0), "%"))}${cell("Quality", range(all(c => c.quality), v => v.toFixed(0)))}${cell("Cost/run", paid.length ? range(paid.map(c => c.cost), v => "$" + v.toFixed(3)) : "local")}${cell("Time/run", range(all(c => c.secs), v => v.toFixed(0), "s"))}</div>
-    ${picks(best)}</div>`;
+// One line per model (its best variant), or per variant in the full view.
+function entry(key, list, rank, tasks, max) {
+  const best = list[0], isOpen = open.has(key);
+  const note = [...(view === "compact" && list.length > 1 ? [`best of ${list.length}: effort ${best.effort}`] : [`effort ${best.effort}`]),
+    ...(best.knownAs ? [best.knownAs] : []), ...(best.local ? ["local"] : []), ...(best.full ? [] : ["partial"])];
+  return `<div class="entry"><div class="line"><b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(base(best))}">${esc(nameOf(best))}</span><span class="note">${note.map(help).join(" · ")}</span></div>
+    ${marks(best, tasks)}${numbers(best, max)}
+    <button class="more" data-open="${esc(key)}" aria-expanded="${isOpen}">${list.length > 1 ? `${list.length} variants` : "Details"}<i class="chev"></i></button></div>
+    ${isOpen ? `<div class="detail">${list.map(c => variant(c, tasks, max)).join("")}</div>` : ""}</div>`;
 }
 
-function board(all) {
-  const column = l => `<span class="m">${term(l)}</span>`;
-  const head = `<div class="row head"><span></span><span>Model</span><span>${term("Pass rate")}</span>${["Score", "Requests", ...LEVELS.map(cap), "Tests", "Quality", "Cost/run", "Time/run"].map(column).join("")}<span class="term" data-tip="Pick two configurations to compare under Head to head.">A / B</span></div>`;
-  // configs() sorts best first, so a model's first configuration is its best and sets its place.
-  const entries = view === "compact" ? Object.entries(group(all, base)).map(([name, list]) => ({ name, list })).sort((a, b) => all.indexOf(a.list[0]) - all.indexOf(b.list[0]))
-    : all.map(c => ({ name: base(c), list: [c] }));
+const entriesOf = all => view === "compact" ? Object.entries(group(all, base)).map(([key, list]) => ({ key, list })).sort((a, b) => all.indexOf(a.list[0]) - all.indexOf(b.list[0]))
+  : all.map(c => ({ key: c.id, list: [c] }));
+
+// The answer in one or two sentences, from the ranked models' best variants.
+function verdict(all) {
+  const bests = Object.values(group(all, base)).map(l => l[0]);
+  const open = bests.filter(c => !c.full && c.pass > 99.999).map(c => nameOf(c).replace(/ \d{4}$/, ""));
+  const text = ranked(all);
+  if (!open.length) return text;
+  return text.replace(/^Only /, "Of the ranked models, only ") + ` ${open.join(" and ")} also passed every run so far, but ${open.length > 1 ? "have" : "has"} not finished all tasks.`;
+}
+
+function ranked(all) {
+  const top = Object.values(group(all, base)).map(l => l[0]).filter(c => c.full);
+  if (!top.length) return "No model has finished every task three times yet.";
+  const perfect = top.filter(c => c.pass > 99.999);
+  const full = c => nameOf(c).replace(/ \d{4}$/, "");
+  const nick = c => { const first = full(c).split(" ")[0]; return top.filter(x => full(x).startsWith(first + " ")).length === 1 ? first : full(c); };
+  const spend = c => c.local ? "on local hardware" : `for ${price(c.cost)} a run`;
+  if (!perfect.length) {
+    const lead = [...top].sort((a, b) => b.pass - a.pass)[0];
+    return `${full(lead)} leads with a ${num(lead.pass, 0, "%")} pass rate, ${spend(lead)}.`;
+  }
+  if (perfect.length === 1) return `Only ${full(perfect[0])} passes every run, ${spend(perfect[0])} in ${num(perfect[0].secs, 0, " seconds")}.`;
+  const who = perfect.length === 2 ? `${full(perfect[0])} and ${full(perfect[1])} both` : `${perfect.length} models`;
+  const cheap = perfect.filter(c => !c.local).sort((a, b) => a.cost - b.cost)[0], fast = [...perfect].sort((a, b) => a.secs - b.secs)[0];
+  const tail = !cheap ? `${nick(fast)} is fastest at ${num(fast.secs, 0, " s")} a run.`
+    : cheap === fast ? `${nick(cheap)} is both cheapest and fastest.`
+    : `${nick(cheap)} is cheaper (${price(cheap.cost)} a run), ${nick(fast)} is faster (${num(fast.secs, 0, " s")}).`;
+  return `${who} pass every run. ${perfect.length > 2 ? tail.replace("cheaper", "the cheapest paid one").replace("faster", "the fastest") : tail}`;
+}
+
+function board(all, tasks) {
+  const entries = entriesOf(all), one = [...new Set(runs.map(r => r.harness))];
+  const max = { cost: Math.max(...all.filter(c => !c.local).map(c => c.cost), 1e-9), secs: Math.max(...all.map(c => c.secs), 1e-9) };
+  const head = `<div class="line head"><span></span><span>Model</span><span>Tasks, easy to hard</span><span class="pass">${term("Pass rate")}</span><span>${term("Cost/run")}, less is better</span><span>${term("Time/run")}, less is better</span><span></span></div>`;
   let rank = 0;
-  const rows = entries.map(({ name, list }) => {
-    const c = list[0], pos = c.full ? ++rank : "–";
-    if (list.length === 1) return row(c, pos, chipsOf(c), c.output);
-    return summary(name, list, pos) + (open.has(name) ? list.map(v => row(v, "", ["effort " + v.effort, ...(v.full ? [] : ["partial"])], v.output, "sub-row")).join("") : "");
-  });
+  const rows = entries.map(({ key, list }) => entry(key, list, list[0].full ? ++rank : "–", tasks, max));
   const shown = expanded ? rows : rows.slice(0, TOP);
-  // A line between the ranked entries and the ones still missing runs.
   if (rank < shown.length) shown.splice(rank, 0, `<div class="divider">Not ranked yet · fewer than 3 runs on some tasks</div>`);
-  const more = rows.length > TOP ? `<button data-more="1" style="margin-top:10px">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
-  const views = `<div class="views"><span class="seg">${[["compact", "Compact"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</span></div>`;
-  const about = view === "compact" ? "One line per model, placed by its best variant." : "Every variant on its own.";
-  const one = [...new Set(runs.map(r => r.harness))];
+  const more = rows.length > TOP ? `<button class="link" data-more="1">${expanded ? "Show top " + TOP : "Show all " + rows.length}</button>` : "";
   const agent = one.length === 1 ? ` All runs use the <span class="term" data-tip="${esc(HARNESS[one[0]] ?? one[0])}">${esc(one[0])} agent</span>.` : "";
-  return `<p class="sub">${about} Ranked by ${term("score", "Score")} once every task has 3 runs.${agent}</p>${views}<div class="board">${head}${shown.join("")}${more}</div>`;
+  const [A, B] = [pick.A, pick.B].map(id => all.find(c => c.id === id));
+  const legend = `<span><span class="marks"><i></i></span> every run passed &nbsp; <span class="marks"><i class="some"></i></span> some &nbsp; <span class="marks"><i class="zero"></i></span> none</span>`;
+  return `<div class="board">${head}${shown.join("")}</div>${more}
+    <p class="under">${legend}${A && B ? `<button class="link" data-jump="h2h">Jump to head to head</button>` : ""}</p>
+    <p class="sub">Ranked by ${term("score", "Score")}: a passed run counts 100, less up to 10 for extra model requests. Ranking needs 3 runs of every task.${agent}</p>`;
 }
 
 // The better of two values is bold.
@@ -262,7 +274,7 @@ function versus(all, tasks) {
   const [a, b] = [A, B].map(c => configs(c.list.filter(r => shared.includes(r.task)), shared)[0]);
   const rows = !shared.length ? [] : [
     ["Pass rate", "pass", v => num(v, 0, "%"), "Pass rate"], ["Score", "score", v => num(v, 1), "Score"],
-    ["Requests", "requests", v => num(v, 1), "Requests", true], ["Hidden tests", "tests", v => num(v, 0, "%"), "Tests"],
+    ["Requests", "requests", v => num(v, 1), "Requests", true], ["Tests passed", "tests", v => num(v, 0, "%"), "Tests"],
     ["Quality", "quality", v => num(v, 0), "Quality"], ["Time per run", "secs", v => num(v, 0, " s"), "Time/run", true],
     ...(a.local || b.local ? [] : [["Cost per run", "cost", v => "$" + num(v, 4), "Cost/run", true]]),
   ].filter(([, key]) => a[key] !== null || b[key] !== null);
@@ -273,9 +285,9 @@ function versus(all, tasks) {
   const differ = shared.filter(t => Math.round(score(A, t)) !== Math.round(score(B, t)));
   const same = shared.length - differ.length;
   const s = n => n === 1 ? "" : "s";
-  const tasksBody = differ.length ? `<h3>Tasks that differ, hidden tests passed</h3>` + differ.map(t => duel(t, score(A, t), score(B, t), v => num(v, 0, "%"))).join("") +
+  const tasksBody = differ.length ? `<h3>Tasks that differ, tests passed</h3>` + differ.map(t => duel(t, score(A, t), score(B, t), v => num(v, 0, "%"))).join("") +
     (same ? `<p class="tally">Same result on the other ${same} task${s(same)}.</p>` : "")
-    : `<p class="tally">Same hidden-test result on all ${same} task${s(same)}.</p>`;
+    : `<p class="tally">Same test result on all ${same} task${s(same)}.</p>`;
   const body = shared.length ? rows.map(([label, key, fmt, about, low]) => duel(label, a[key], b[key], fmt, { low, about })).join("") +
     `<p class="tally">Better on ${won(a, b)} of ${rows.length} measures on the left, ${won(b, a)} on the right, over ${shared.length} shared task${s(shared.length)}.</p>` + tasksBody
     : `<p class="tally">These two have no task in common yet.</p>`;
@@ -284,9 +296,11 @@ function versus(all, tasks) {
 
 function map(all) {
   const list = all.filter(c => axis === "secs" || !c.local);
-  const page = document.documentElement.clientWidth, cols = innerWidth >= 1500 ? 2 : 1, inner = page - 2 * Math.min(48, Math.max(16, page * .03));
-  const W = Math.max(280, Math.round((inner - 48 * (cols - 1)) / cols)), narrow = W < 640, H = narrow ? 240 : 280, L = 40, R = narrow ? 36 : 24, T = 20, Bm = 46;
-  const max = Math.max(...list.map(c => c[axis]), 1e-9) * 1.1;
+  const page = document.documentElement.clientWidth, cols = innerWidth >= 1200 ? 2 : 1, inner = page - 2 * Math.min(48, Math.max(16, page * .03));
+  const W = Math.max(280, Math.round((inner - 48 * (cols - 1)) / cols)), narrow = W < 480, H = narrow ? 240 : 280, L = 40, R = narrow ? 36 : 30, T = 20, Bm = 46;
+  const top = Math.max(...list.map(c => c[axis]), 1e-9) * 1.05, unit = 10 ** Math.floor(Math.log10(top / 4));
+  const gap = unit * [1, 2, 2.5, 5, 10, 20].find(m => m * unit >= top / (narrow ? 2 : 4)), max = Math.ceil(top / gap) * gap;
+  const ticks = Array.from({ length: Math.round(max / gap) + 1 }, (_, i) => i * gap);
   const x = v => L + (W - L - R) * v / max, floor = Math.max(0, Math.floor((Math.min(...list.map(c => c.pass)) - 5) / 10) * 10);
   const low = Math.min(floor, 80), step = 100 - low <= 30 ? 5 : 100 - low <= 60 ? 10 : 25;
   const marks = Array.from({ length: Math.floor((100 - low) / step) + 1 }, (_, i) => 100 - i * step);
@@ -310,14 +324,14 @@ function map(all) {
     const lead = spot.dy ? `<path d="M${px} ${py}L${spot.tx} ${py + spot.dy}" stroke="var(--dim)" opacity=".5" fill="none"/>` : "";
     const shape = `<circle cx="${px}" cy="${py}" r="8"`;
     const tip = `${title(c)}\n${num(c.pass, 0, "%")} passed · ${num(c.secs, 0, " s")} · ${money(c)}`;
-    return `<g data-tip="${esc(tip)}" opacity="${c.full ? 1 : .55}">${lead}<circle cx="${px}" cy="${py}" r="18" fill="transparent"/>${shape} fill="${col}" stroke="var(--card)" stroke-width="2"/>
+    return `<g data-tip="${esc(tip)}">${lead}<circle cx="${px}" cy="${py}" r="18" fill="transparent"/>${shape} fill="${c.full ? col : "var(--page)"}" stroke="${c.full ? "var(--page)" : col}" stroke-width="2"/>
       <text x="${spot.tx}" y="${py + spot.dy + 4}" text-anchor="${spot.anchor}">${esc(label)}</text></g>`;
   }).join("");
   const grid = marks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("") +
-    (narrow ? [0, .5, 1] : [0, .25, .5, .75, 1]).map(f => `<text x="${x(max * f)}" y="${H - 24}" text-anchor="middle">${axis === "secs" ? (max * f).toFixed(0) + " s" : "$" + (max * f).toFixed(4)}</text>`).join("");
+    ticks.map(v => `<text x="${x(v)}" y="${H - 24}" text-anchor="middle">${axis === "secs" ? +v.toFixed(0) + " s" : "$" + +v.toFixed(4)}</text>`).join("");
   const key = !narrow ? "" : `<ol class="key">${list.map((c, i) => `<li><b>${i + 1}</b><span>${esc(short(c, all))}</span><span>${num(c.pass, 0, "%")} · ${axis === "secs" ? num(c.secs, 0, " s") : money(c)}</span></li>`).join("")}</ol>`;
   return `<span class="seg"><button data-axis="secs" aria-pressed="${axis === "secs"}">Time</button><button data-axis="cost" aria-pressed="${axis === "cost"}">Cost</button></span>
-    <p class="sub">Up and left is better${low ? `. Axis starts at ${low}%` : ""}${axis === "cost" ? ". Local models are left out" : ""}.</p>
+    <p class="sub">Up and left is better. Hollow points still miss runs${low ? `. Axis starts at ${low}%` : ""}${axis === "cost" ? ". Local models are left out" : ""}.</p>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass rate against ${axis === "secs" ? "time" : "cost"} per run">${grid}${points}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${axis === "secs" ? "time" : "API cost"} per run</text></svg>${key}`;
 }
 
@@ -328,7 +342,7 @@ function heat(all, tasks) {
   const level = t => all.flatMap(c => c.by[t] ?? [])[0]?.level, bare = t => t.replace(/^(rs|ui|crust)-/, "");
   const count = (c, t) => { const l = c.by[t]; return { ok: l.filter(r => r.status === "passed").length, n: l.length }; };
   const miss = ({ ok, n }) => `<span class="miss" style="--f:${Math.round(15 + 45 * (1 - ok / n))}%">${ok}/${n}</span>`;
-  if (innerWidth < 1000) return `<dl class="breaks">${all.map(c => {
+  if (innerWidth < 1000 || (innerWidth >= 1200 && tasks.length > 12)) return `<dl class="breaks">${all.map(c => {
     const run = tasks.filter(t => c.by[t]), missed = run.filter(t => count(c, t).ok < count(c, t).n);
     return `<div><dt>${esc(short(c, all))}</dt><dd>${missed.length ? missed.map(t => `<span>${esc(bare(t))} (${esc(level(t))}) ${miss(count(c, t))}</span>`).join("") : `Passed every run of ${run.length} task${run.length === 1 ? "" : "s"}.`}</dd></div>`;
   }).join("")}</dl>`;
@@ -341,7 +355,7 @@ function heat(all, tasks) {
 }
 
 function table() {
-  return `<details><summary>All ${runs.length} runs</summary><p><a href="data/runs.json">Download the data (JSON)</a></p><div class="scroll"><table class="runs">
+  return `<details ${allOpen ? "open" : ""}><summary>All ${runs.length} runs</summary><p><a href="data/runs.json">Download the data (JSON)</a></p><div class="scroll"><table class="runs">
     <tr><th>Started (UTC)</th><th>Model</th><th>Served model</th><th>Harness</th><th>Task</th><th>Status</th><th>Failure</th><th>Tests</th><th>Requests</th><th>Limits</th></tr>${[...runs].reverse().map(r =>
     `<tr><td>${esc(r.started_at)}</td><td>${esc(r.model)}</td><td>${esc(r.real_model)} ${esc(r.quantization)}</td><td>${esc(r.harness)} ${esc(r.harness_version)}</td><td>${esc(r.task)}${r.current ? "" : " (old version)"}</td><td>${esc(r.status)}</td><td>${esc(r.failure)}</td><td>${r.tests_passed}/${r.tests_total}</td><td>${r.requests}</td><td>${r.limit_requests} req · ${r.limit_seconds / 60} min · ${Math.round(r.limit_output / 1000)}k</td></tr>`).join("")}</table></div></details>`;
 }
@@ -354,34 +368,48 @@ function render() {
   const level = t => LEVELS.indexOf(list.find(r => r.task === t).level);
   const tasks = [...new Set(list.map(r => r.task))].sort((a, b) => level(a) - level(b) || a.localeCompare(b));
   const all = configs(list, tasks);
+  pick = picks[mode] ??= { A: null, B: null };
   if (!all.some(c => c.id === pick.A)) pick.A = all[0]?.id;
   if (!all.some(c => c.id === pick.B) || pick.B === pick.A)
     pick.B = (all.find(c => base(c) !== base(all.find(x => x.id === pick.A))) ?? all.find(c => c.id !== pick.A))?.id;
   document.getElementById("tabs").innerHTML = `<span class="seg">${MODES.map(m => `<button data-mode="${m}" aria-pressed="${m === mode}">${m}</button>`).join("")}</span>`;
   const about = mode !== "CRUST-bench" ? "" : `<p class="sub">Six projects from <a href="https://github.com/anirudhkhatry/CRUST-bench">CRUST-bench</a>: rewrite a C library in safe Rust. As in the original, the model can see the tests. Easy, medium and hard follow the size of the C code.</p>`;
+  const views = `<span class="seg">${[["compact", "Best per model"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</span>`;
   document.getElementById("main").innerHTML = !all.length ? about + `<p class="dim">No scored runs yet.</p>` + table() :
-    about + `<h2>Leaderboard</h2>${board(all)}
-     <div class="duo"><section><h2>Head to head</h2><p class="sub">The better value is bold.</p>${versus(all, tasks)}</section>
+    `<p class="verdict">${esc(verdict(all))}</p><p class="basis">Each model at its best effort setting.</p>${about}<h2 class="sr">Leaderboard</h2><div class="views">${views}</div>${board(all, tasks)}
+     <div class="duo"><section id="h2h"><h2>Head to head</h2><p class="sub">The better value is bold.</p>${versus(all, tasks)}</section>
      <section><h2>Speed and value</h2><p class="sub">Pass rate against what a run takes.</p>${map(all)}</section>
      <section><h2>Where they break</h2><p class="sub">Numbers are runs passed out of runs, shown where not every run passed.</p>${heat(all, tasks)}</section></div>${table()}`;
+  for (const el of document.querySelectorAll("#main .term, #main .help")) el.tabIndex = 0;
+  const state = new URLSearchParams({ tab: mode, view, a: pick.A ?? "", b: pick.B ?? "" });
+  history.replaceState(null, "", "#" + state);
+}
+
+// Draws the page again and puts the keyboard back where it was.
+function redraw() {
+  const from = document.activeElement, data = from?.tagName === "BUTTON" || from?.tagName === "SELECT" ? Object.entries(from.dataset) : [];
+  render();
+  if (data.length) document.querySelector(from.tagName + data.map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join(""))?.focus({ preventScroll: true });
 }
 
 let width = innerWidth;
-addEventListener("resize", () => { if (innerWidth !== width && runs.length) { width = innerWidth; render(); } });
+addEventListener("resize", () => { if (innerWidth !== width && runs.length) { width = innerWidth; redraw(); } });
+document.addEventListener("toggle", e => { if (e.target.tagName === "DETAILS") allOpen = e.target.open; }, true);
 document.addEventListener("click", e => {
   const d = e.target.closest("button")?.dataset;
   if (!d) return;
+  if (d.jump) return document.getElementById(d.jump).scrollIntoView({ behavior: "smooth" });
   if (d.mode) mode = d.mode;
   if (d.more) expanded = !expanded;
   if (d.axis) axis = d.axis;
   if (d.view) view = d.view;
   if (d.open) open.has(d.open) ? open.delete(d.open) : open.add(d.open);
   if (d.pick) { const other = d.pick === "A" ? "B" : "A"; if (pick[other] === d.id) pick[other] = pick[d.pick]; pick[d.pick] = d.id; }
-  render();
+  redraw();
 });
 document.addEventListener("change", e => {
   const side = e.target.dataset.side;
-  if (side) { pick[side] = e.target.value; render(); }
+  if (side) { pick[side] = e.target.value; redraw(); }
 });
 const showTip = e => {
   const tip = document.getElementById("tip"), target = e.target.closest?.("[data-tip]");
@@ -393,12 +421,21 @@ const showTip = e => {
 };
 document.addEventListener("pointermove", showTip);
 document.addEventListener("pointerdown", showTip);
+document.addEventListener("focusin", e => {
+  const box = e.target.getBoundingClientRect();
+  showTip({ target: e.target, clientX: box.left, clientY: box.bottom });
+});
+addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("tip").hidden = true; });
 
 fetch("data/runs.json", { cache: "no-cache" }).then(r => r.json()).then(data => {
   runs = data;
+  const state = new URLSearchParams(location.hash.slice(1));
+  if (MODES.includes(state.get("tab"))) mode = state.get("tab");
+  if (state.get("view") === "all") view = "all";
+  picks[mode] = { A: state.get("a"), B: state.get("b") };
   document.getElementById("tiles").textContent += ` ${runs.length} runs, latest ${runs.map(r => r.started_at).sort().at(-1)?.slice(0, 10) ?? "–"}.`;
   render();
-}).catch(err => { console.error(err); document.getElementById("main").textContent = "Could not load the results."; });
+}).catch(err => { console.error(err); document.getElementById("main").innerHTML = `<p class="verdict">Could not load the results.</p><p><a href="">Try again</a> or <a href="data/runs.json">open the data file</a>.</p>`; });
 </script>
 </body>
 </html>
