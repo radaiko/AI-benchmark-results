@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:light dark;
   --page:light-dark(#fff,#111115);--card:var(--page);--ink:light-dark(#17181d,#eeeef2);--dim:light-dark(#5f6270,#9c9eab);
-  --line:light-dark(#e6e7eb,#27282f);--track:light-dark(#eceded,#24252c);--other:light-dark(#777b88,#80848f);--link:light-dark(#1763bd,#5ca4f2);
+  --line:light-dark(#e6e7eb,#27282f);--track:light-dark(#eceded,#24252c);--other:light-dark(#777b88,#80848f);--accent:light-dark(#0b7a70,#3ccfbd);
   --bad:light-dark(#d93a3a,#ef5350);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -20,11 +20,11 @@ h2{font-size:17px;margin:56px 0 4px;letter-spacing:-.01em}
 h3{font-size:13px;margin:24px 0 4px}
 .dim{color:var(--dim)}.sub,.facts{margin:0 0 16px;color:var(--dim);font-size:13px}.facts{margin:0}
 main>.sub:first-child{margin-top:20px}
-a{color:var(--link)}
+a{color:var(--accent)}
 nav{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--line)}
 button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .seg{display:inline-flex;gap:20px}.seg button{font-size:14px;color:var(--dim);padding:6px 0;border-bottom:2px solid transparent}
-.seg button[aria-pressed=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+.seg button:hover{color:var(--accent)}.seg button[aria-pressed=true]{color:var(--accent);font-weight:700;border-bottom:3px solid var(--accent)}
 nav .seg button{padding:12px 0 10px;margin-bottom:-1px}
 .views{margin-bottom:8px}
 
@@ -36,18 +36,18 @@ nav .seg button{padding:12px 0 10px;margin-bottom:-1px}
 .who{overflow-wrap:anywhere}.name{display:block;font-weight:600}
 .meta{display:flex;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim)}.meta>*+*::before{content:"·";margin:0 6px;display:inline-block}
 .sub-row{font-size:13px}.sub-row .who{padding-left:14px}
-.more{color:var(--link);font-size:12px}
+.more{color:var(--accent);font-size:12px;font-weight:700}
 .chev{display:inline-block;width:6px;height:6px;margin-left:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 .more[aria-expanded=true] .chev{transform:translateY(1px) rotate(225deg)}
-.term,.help{cursor:help}.term{text-decoration:underline dotted;text-underline-offset:3px}
+.term,.help{cursor:help}.term{text-decoration:underline dotted var(--accent);text-underline-offset:3px}
 .divider{margin:24px 0 0;font-size:12px;color:var(--dim)}
 .score{display:flex;align-items:center;gap:10px}.score b{min-width:64px;text-align:right;font-variant-numeric:tabular-nums}
 .spread{position:relative;flex:1;height:14px;margin:0 6px;background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
-.spread i{position:absolute;top:5px;height:4px;background:var(--other);opacity:.45}
-.spread s{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--page)}
+.spread u,.spread i{position:absolute;left:0;top:4px;height:6px;border-radius:3px;background:var(--accent)}.spread i{border-radius:0 3px 3px 0;opacity:.4}
+.spread s{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--page)}
 .spread s.part{background:var(--other)}.spread s.isA{background:var(--a)}.spread s.isB{background:var(--b)}
-.pick{display:flex;justify-content:flex-end;gap:2px}.pick button{width:26px;height:26px;border-radius:4px;font-size:12px;color:var(--dim)}
-.pick button[aria-pressed=true]{background:var(--ink);color:var(--page)}
+.pick{display:flex;justify-content:flex-end;gap:2px}.pick button{width:26px;height:26px;border:1px solid var(--accent);border-radius:4px;font-size:12px;color:var(--accent)}
+.pick button[aria-pressed=true]{background:var(--accent);color:var(--page);font-weight:700}
 .head>.term:last-child{text-align:right}
 
 .duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}
@@ -178,13 +178,15 @@ const OUTPUT = "Largest reply allowed, thinking included. Older runs may have ha
 // A number in a row. The name shows only where there are no column heads.
 const cell = (name, html) => `<span class="m"><em>${term(name)}</em> ${html}</span>`;
 
+const picks = c => `<span class="pick">${["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("")}</span>`;
+
 // A variant under its model's line only names what sets it apart.
 function row(c, rank, chips, output, extra = "") {
   return `<div class="row ${extra}">
     <b class="pos">${rank}</b><div class="who">${extra ? "" : `<span class="name" title="${esc(base(c))}">${esc(nameOf(c))}</span>`}<div class="meta">${harnessNote(c.harness)}${chips.map(pill).join("")}${extra ? "" : sizeChip("in", c.context, CONTEXT) + sizeChip("out", output, OUTPUT)}</div></div>
     ${spread([c])}
     <div class="ms">${cell("Score", `<b>${num(c.score, 1)}</b>`)}${cell("Requests", num(c.requests, 1))}${c.levels.map((v, i) => cell(cap(LEVELS[i]), num(v, 0, "%"))).join("")}${cell("Tests", num(c.tests, 0, "%"))}${cell("Quality", num(c.quality, 0))}${cell("Cost/run", money(c))}${cell("Time/run", num(c.secs, 0, "s"))}</div>
-    <span class="pick">${["A", "B"].map(k => `<button data-pick="${k}" data-id="${esc(c.id)}" aria-pressed="${pick[k] === c.id}" aria-label="Compare as ${k}">${k}</button>`).join("")}</span></div>`;
+    ${picks(c)}</div>`;
 }
 
 const chipsOf = c => [...(c.knownAs ? [c.knownAs] : []), "effort " + c.effort, ...(c.local ? ["local"] : []), ...(c.full ? [] : ["partial"])];
@@ -206,7 +208,7 @@ function spread(list) {
     const kind = [l.some(c => c.full) ? "" : "part", l.some(c => c.id === pick.A) ? "isA" : l.some(c => c.id === pick.B) ? "isB" : ""].join(" ");
     return `<s class="${kind}" style="left:${v}%" data-tip="${esc(tip)}"></s>`;
   }).join("");
-  return `<div class="score"><div class="spread"><i style="left:${lo}%;width:${hi - lo}%"></i>${marks}</div><b>${range(values, v => v.toFixed(0), "%")}</b></div>`;
+  return `<div class="score"><div class="spread"><u style="width:${lo}%"></u><i style="left:${lo}%;width:${hi - lo}%"></i>${marks}</div><b>${range(values, v => v.toFixed(0), "%")}</b></div>`;
 }
 
 // One line for a model: the spread over its configurations, ranked by the best one.
@@ -218,7 +220,7 @@ function summary(name, list, rank) {
     <b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(name)}">${esc(nameOf(best))}</span><div class="meta"><button class="more" data-open="${esc(name)}" aria-expanded="${isOpen}">${list.length} variants<i class="chev"></i></button>${chips.map(pill).join("")}${sizeChip("in", Math.max(...all(c => c.context)), CONTEXT)}${sizeChip("out", Math.max(...all(c => c.output)), OUTPUT)}</div></div>
     ${spread(list)}
     <div class="ms">${cell("Score", `<b>${num(best.score, 1)}</b>${scores.includes("–") ? `<small>${scores.replace("<wbr>", "")}</small>` : ""}`)}${cell("Requests", range(all(c => c.requests), v => v.toFixed(1)))}${LEVELS.map((l, i) => cell(cap(l), range(all(c => c.levels[i]), v => v.toFixed(0), "%"))).join("")}${cell("Tests", range(all(c => c.tests), v => v.toFixed(0), "%"))}${cell("Quality", range(all(c => c.quality), v => v.toFixed(0)))}${cell("Cost/run", paid.length ? range(paid.map(c => c.cost), v => "$" + v.toFixed(3)) : "local")}${cell("Time/run", range(all(c => c.secs), v => v.toFixed(0), "s"))}</div>
-    <span></span></div>`;
+    ${picks(best)}</div>`;
 }
 
 function board(all) {
