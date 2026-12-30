@@ -65,6 +65,10 @@ nav{view-transition-name:tabs}::view-transition-group(*){animation-duration:.35s
 .duel{padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.duel>span{padding-left:14px}
 .duel .label{padding:0;color:var(--dim);font-size:13px;overflow-wrap:anywhere}.duel .win{font-weight:700;position:relative}.duel .win::before{content:"";position:absolute;left:1px;top:50%;width:4px;height:9px;border:solid var(--accent);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
 .tally{color:var(--dim);font-size:13px;margin:12px 0 0}
+.web{display:block;width:100%;height:auto;overflow:visible}.web .ring{fill:none;stroke:var(--line)}
+.h2h:has(.web) .vs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;padding-top:12px}
+.web [data-shape-of] polygon{fill-opacity:.14;stroke-width:2;stroke-linejoin:round}.web .side-A{fill:var(--a);stroke:var(--a)}.web .side-B{fill:var(--b);stroke:var(--b)}.web circle{stroke:none}
+.web text{fill:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}.web text .axis{fill:var(--dim)}.web text .win{font-weight:700}.web .dot-A{fill:var(--a)}.web .dot-B{fill:var(--b)}
 
 .scroll{overflow-x:auto}
 svg{display:block;width:100%;height:auto}svg text{fill:var(--dim);font-size:12px}
@@ -108,7 +112,7 @@ const group = (a, f) => a.reduce((m, x) => ((m[f(x)] ??= []).push(x), m), {});
 const num = (v, d = 0, u = "") => v === null ? "–" : v.toFixed(d) + u;
 const money = c => c.local ? "local" : "$" + num(c.cost, 4);
 const LEVELS = ["easy", "medium", "hard"], cap = l => l[0].toUpperCase() + l.slice(1);
-let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false, view = "compact", allOpen = false;
+let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false, view = "compact", allOpen = false, shape = "table";
 const picks = {};
 const open = new Set();
 const TOP = 10;
@@ -273,6 +277,74 @@ function duel(label, a, b, fmt, { low = false, about } = {}) {
   return `<div class="duel"><span class="label">${about ? term(label, about) : esc(label)}</span>${[[a, b], [b, a]].map(([x, y]) => `<span class="${wins(x, y) ? "win" : ""}">${fmt(x)}${wins(x, y) ? `<span class="sr"> (better)</span>` : ""}</span>`).join("")}</div>`;
 }
 
+// Head to head as a spider web. On each axis the better of the two is at the
+// edge and the other is drawn in proportion, so further out is always better.
+const AXES = { pass: "Pass rate", score: "Score", requests: "Requests", tests: "Tests", quality: "Quality", secs: "Time", cost: "Cost" };
+const corner = (web, i, n, r) => [web.x + web.r * r * Math.cos(2 * Math.PI * i / n - Math.PI / 2), web.y + web.r * r * Math.sin(2 * Math.PI * i / n - Math.PI / 2)];
+function spider(rows, a, b) {
+  const page = document.documentElement.clientWidth, cols = innerWidth >= 1200 ? 2 : 1;
+  const W = Math.max(280, Math.round((page - 2 * Math.min(48, Math.max(16, page * .03)) - 48 * (cols - 1)) / cols));
+  const R = Math.round(Math.min(150, W / 2 - (W < 480 ? 76 : 130))), web = { x: W / 2, y: R + 62, r: R }, H = 2 * R + 124;
+  const axes = rows.filter(([, key]) => a[key] !== null && b[key] !== null), n = axes.length;
+  if (n < 3) return `<p class="tally">Too few shared measures for a spider web.</p>`;
+  const reach = (v, other, low) => Math.max(.06, v === other ? 1 : low ? Math.min(v, other) / v : v / Math.max(v, other));
+  const radii = [[a, b], [b, a]].map(([me, them]) => axes.map(([, key, , , low]) => +reach(me[key], them[key], low).toFixed(3)));
+  const path = r => r.map((v, i) => corner(web, i, n, v).map(x => x.toFixed(1)).join(",")).join(" ");
+  const grid = [.25, .5, .75, 1].map(v => `<polygon class="ring" points="${path(axes.map(() => v))}"/>`).join("") +
+    axes.map((_, i) => { const [x, y] = corner(web, i, n, 1); return `<line class="ring" x1="${web.x}" y1="${web.y}" x2="${x}" y2="${y}"/>`; }).join("");
+  const shapes = ["A", "B"].map((side, k) => `<g class="side-${side}" data-shape-of="${side}" data-r="${JSON.stringify(radii[k])}"><polygon points="${path(radii[k])}"/>` +
+    radii[k].map((v, i) => { const [x, y] = corner(web, i, n, v); return `<circle cx="${x}" cy="${y}" r="4"/>`; }).join("") + `</g>`).join("");
+  const labels = axes.map(([label, key, fmt, about, low], i) => {
+    const [x, y] = corner(web, i, n, 1 + 12 / R), turn = 2 * Math.PI * i / n - Math.PI / 2, cos = Math.cos(turn), sin = Math.sin(turn);
+    const anchor = cos > .2 ? "start" : cos < -.2 ? "end" : "middle", top = sin < -.7 ? y - 34 : sin > .7 ? y + 8 : y - 12;
+    const better = (p, q) => p !== q && (p < q) === !!low;
+    const value = (me, them, side, line) => `<tspan x="${x}" y="${top + line * 15}"${better(me[key], them[key]) ? ` class="win"` : ""}><tspan class="dot-${side}">● </tspan>${esc(fmt(me[key]))}</tspan>`;
+    const tip = `${label}\n${key === "quality" ? QUALITY[mode] : TIPS[about]}`;
+    return `<text text-anchor="${anchor}" data-tip="${esc(tip)}"><tspan class="axis" x="${x}" y="${top}">${AXES[key]}</tspan>${value(a, b, "A", 1)}${value(b, a, "B", 2)}</text>`;
+  }).join("");
+  const spoken = axes.map(([label, key, fmt]) => `${label}: ${fmt(a[key])} against ${fmt(b[key])}`).join("; ");
+  return `<svg class="web" data-x="${web.x}" data-y="${web.y}" data-r="${R}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(spoken)}">${grid}${shapes}${labels}</svg>`;
+}
+
+// The webs grow from the middle when first seen, and move to their new shape
+// when a side changes.
+let webShown, webWait, webFrame;
+function morph() {
+  webWait?.disconnect();
+  cancelAnimationFrame(webFrame);
+  const svg = document.querySelector(".web");
+  if (!svg) return webShown = null;
+  const web = { x: +svg.dataset.x, y: +svg.dataset.y, r: +svg.dataset.r };
+  const sides = [...svg.querySelectorAll("[data-shape-of]")].map(g => ({ g, to: JSON.parse(g.dataset.r) }));
+  const to = JSON.stringify(sides.map(side => side.to));
+  if (to === webShown?.key || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const before = webShown?.radii.every((r, k) => r.length === sides[k].to.length) ? webShown.radii : null;
+  const from = before ?? sides.map(side => side.to.map(() => 0));
+  const draw = (g, radii) => {
+    const at = radii.map((v, i) => corner(web, i, radii.length, v));
+    g.querySelector("polygon").setAttribute("points", at.map(p => p.join(",")).join(" "));
+    g.querySelectorAll("circle").forEach((c, i) => { c.setAttribute("cx", at[i][0]); c.setAttribute("cy", at[i][1]); });
+  };
+  sides.forEach(({ g }, k) => draw(g, from[k]));
+  webWait = new IntersectionObserver(([seen], observer) => {
+    if (!seen.isIntersecting) return;
+    observer.disconnect();
+    webShown = { key: to, radii: sides.map(side => side.to) };
+    const start = performance.now(), length = before ? 700 : 1200, gap = before ? 0 : 250;
+    const step = now => {
+      let going = false;
+      sides.forEach(({ g, to }, k) => {
+        const t = Math.min(1, Math.max(0, (now - start - k * gap) / length)), eased = 1 - (1 - t) ** 3;
+        going ||= t < 1;
+        draw(g, to.map((v, i) => from[k][i] + (v - from[k][i]) * eased));
+      });
+      if (going) webFrame = requestAnimationFrame(step);
+    };
+    webFrame = requestAnimationFrame(step);
+  }, { threshold: .4 });
+  webWait.observe(svg);
+}
+
 function versus(all, tasks) {
   const A = all.find(c => c.id === pick.A), B = all.find(c => c.id === pick.B);
   if (!A || !B) return `<p class="dim">Two configurations with scored runs are needed to compare.</p>`;
@@ -296,7 +368,7 @@ function versus(all, tasks) {
   const tasksBody = differ.length ? `<h3>Tasks that differ, tests passed</h3>` + differ.map(t => duel(t, score(A, t), score(B, t), v => num(v, 0, "%"))).join("") +
     (same ? `<p class="tally">Same result on the other ${same} task${s(same)}.</p>` : "")
     : `<p class="tally">Same test result on all ${same} task${s(same)}.</p>`;
-  const body = shared.length ? rows.map(([label, key, fmt, about, low]) => duel(label, a[key], b[key], fmt, { low, about })).join("") +
+  const body = shared.length ? (shape === "spider" ? spider(rows, a, b) : rows.map(([label, key, fmt, about, low]) => duel(label, a[key], b[key], fmt, { low, about })).join("")) +
     `<p class="tally">Better on ${won(a, b)} of ${rows.length} measures on the left, ${won(b, a)} on the right, over ${shared.length} shared task${s(shared.length)}.</p>` + tasksBody
     : `<p class="tally">These two have no task in common yet.</p>`;
   return `<div class="h2h"><div class="vs"><label><select data-side="A" aria-label="Configuration A">${options(A.id)}</select></label><label><select data-side="B" aria-label="Configuration B">${options(B.id)}</select></label></div>${body}</div>`;
@@ -414,13 +486,14 @@ function render() {
   const views = `<span class="seg">${[["compact", "Best per model"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</span>`;
   document.getElementById("main").innerHTML = !all.length ? about + `<p class="dim">No scored runs yet.</p>` + table() :
     `${about}<h2 class="sr">Leaderboard</h2><div class="views">${views}</div>${board(all, tasks)}
-     <div class="duo"><section id="h2h"><h2>Head to head</h2><p class="sub">A check marks the better value.</p>${versus(all, tasks)}</section>
+     <div class="duo"><section id="h2h"><h2>Head to head</h2><p class="sub">${shape === "spider" ? "The better value is at the edge of each axis, so further out is better." : "A check marks the better value."}</p><span class="seg">${[["table", "Table"], ["spider", "Spider"]].map(([v, l]) => `<button data-shape="${v}" aria-pressed="${shape === v}">${l}</button>`).join("")}</span>${versus(all, tasks)}</section>
      <section><h2>Speed and value</h2><p class="sub">Pass rate against what a run takes.</p>${map(all)}</section>
      <section><h2>Where they break</h2><p class="sub">Numbers are runs passed out of runs, shown where not every run passed.</p>${heat(all, tasks)}</section></div>${table()}`;
   for (const el of document.querySelectorAll("#main .term, #main .help")) el.tabIndex = 0;
-  const state = new URLSearchParams({ tab: mode, view, a: pick.A ?? "", b: pick.B ?? "" });
+  const state = new URLSearchParams({ tab: mode, view, a: pick.A ?? "", b: pick.B ?? "", ...(shape === "spider" && { shape }) });
   history.replaceState(null, "", "#" + state);
   burst();
+  morph();
 }
 
 // Draws the page again and puts the keyboard back where it was.
@@ -482,6 +555,7 @@ document.addEventListener("click", e => {
   if (d.mode) mode = d.mode;
   if (d.more) expanded = !expanded;
   if (d.axis) axis = d.axis;
+  if (d.shape) shape = d.shape;
   if (d.view) view = d.view;
   if (d.open) return unfold(d.open);
   if (d.pick) { const other = d.pick === "A" ? "B" : "A"; if (pick[other] === d.id) pick[other] = pick[d.pick]; pick[d.pick] = d.id; }
@@ -514,6 +588,7 @@ fetch("data/runs.json", { cache: "no-cache" }).then(r => r.json()).then(data => 
   const state = new URLSearchParams(location.hash.slice(1));
   if (MODES.includes(state.get("tab"))) mode = state.get("tab");
   if (state.get("view") === "all") view = "all";
+  if (state.get("shape") === "spider") shape = "spider";
   picks[mode] = { A: state.get("a"), B: state.get("b") };
   document.getElementById("tiles").textContent += ` ${runs.length} runs, latest ${runs.map(r => r.started_at).sort().at(-1)?.slice(0, 10) ?? "–"}.`;
   render();
