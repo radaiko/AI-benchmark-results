@@ -30,7 +30,7 @@ button,select{font:inherit;color:inherit;background:none;border:0;padding:0;curs
 nav .seg button{color:#eef3e2;padding:8px 0 7px;min-width:36px}nav .seg button:hover{color:#fff}nav .seg button[aria-pressed=true]{color:#c6f24e}nav .seg button[aria-pressed=true]{border-bottom-color:#c6f24e}
 .views{margin:16px 0 4px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-.line{display:grid;grid-template-columns:22px minmax(200px,2fr) minmax(150px,1.4fr) 64px minmax(110px,1fr) minmax(110px,1fr) 96px;gap:16px;align-items:center;padding:12px 0}
+.line{display:grid;grid-template-columns:22px minmax(200px,2fr) minmax(150px,1.4fr) minmax(96px,1.1fr) minmax(110px,1fr) minmax(110px,1fr) 96px;gap:16px;align-items:center;padding:12px 0}
 .entry{border-top:1px solid var(--line)}.board>:last-child{border-bottom:1px solid var(--line)}
 .head{font-size:12px;color:var(--dim);padding:6px 0}
 .pos{color:var(--dim);font-weight:400}.who{overflow-wrap:anywhere;min-width:0}.name{display:block;font-weight:700;font-size:16px}
@@ -39,7 +39,7 @@ nav .seg button{color:#eef3e2;padding:8px 0 7px;min-width:36px}nav .seg button:h
 .marks i.some{background:linear-gradient(var(--track) 50%,var(--bad) 50%)}.marks i.zero{background:none;border:2px solid var(--bad)}.marks i.none{background:none;border:1px dashed var(--dim)}
 .pass{font-weight:700;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
 .meter{font-variant-numeric:tabular-nums}.meter u{display:block;height:4px;border-radius:2px;background:var(--other);margin-top:4px;min-width:2px}
-.head .pass{font-size:12px;font-weight:400}.pass small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
+.head .pass{font-size:12px;font-weight:400}.pass small span{white-space:nowrap}.pass small{display:block;font-size:12px;font-weight:400;color:var(--dim)}
 .line em{display:none;font-style:normal;font-weight:400;font-size:12px;color:var(--dim)}
 .more{justify-self:end;min-height:32px;color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}
 .chev{display:inline-block;width:6px;height:6px;margin:0 2px 0 6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
@@ -154,6 +154,7 @@ const QUALITY = {
 };
 const TIPS = {
   "Pass rate": "Share of runs that passed every test. Each task counts the same, however often it was run. Higher is better.",
+  Range: "Lowest to highest pass rate across all variants of this model, including unfinished ones.",
   Score: "A passed run scores 100, minus up to 10 the more of its 80 requests it used. A failed run scores 0. Averaged over the tasks. Sets the rank. Higher is better.",
   Requests: "How often the model was called in one run, on average. An agent calls it once per step. The limit is 80. Lower is better.",
   Easy: "Pass rate on the easy tasks. Higher is better.",
@@ -186,9 +187,13 @@ function marks(c, tasks) {
 }
 
 // Pass rate, cost and time: the three numbers on every line.
-function numbers(c, max) {
+function spread(list) {
+  const rates = list.map(c => c.pass), [low, high] = [Math.min(...rates), Math.max(...rates)].map(v => num(v, 0, "%"));
+  return low === high ? "" : ` · <span>${term(`range ${low.slice(0, -1)}–${high}`, "Range")}</span>`;
+}
+function numbers(c, max, range = "") {
   const meter = (name, key, text, value) => `<span class="meter"><em>${term(name)}</em> ${text}${value === null ? "" : `<u style="width:${100 * value / max[key]}%"></u>`}</span>`;
-  return `<span class="pass"><em>${term("Pass rate")}</em> ${num(c.pass, 0, "%")}<small>score ${num(c.score, 1)}</small></span>${meter("Cost/run", "cost", c.local ? "local" : price(c.cost), c.local ? null : c.cost)}${meter("Time/run", "secs", num(c.secs, 0, " s"), c.secs)}`;
+  return `<span class="pass"><em>${term("Pass rate")}</em> ${num(c.pass, 0, "%")}<small><span>score ${num(c.score, 1)}</span>${range}</small></span>${meter("Cost/run", "cost", c.local ? "local" : price(c.cost), c.local ? null : c.cost)}${meter("Time/run", "secs", num(c.secs, 0, " s"), c.secs)}`;
 }
 
 function variant(c, tasks, max, own) {
@@ -207,7 +212,7 @@ function entry(key, list, rank, tasks, max) {
     ...(best.knownAs ? [best.knownAs] : []), ...(best.local ? ["local"] : []), ...(best.full ? [] : ["partial"])];
   const folded = isOpen && list.length > 1;
   return `<div class="entry${folded ? " folded" : ""}" data-key="${esc(key)}"><div class="line"><b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(base(best))}">${esc(nameOf(best))}</span><span class="note">${note.map(help).join(" · ")}</span></div>
-    ${folded ? "" : marks(best, tasks) + numbers(best, max)}
+    ${folded ? "" : marks(best, tasks) + numbers(best, max, spread(list))}
     <button class="more" data-open="${esc(key)}" aria-expanded="${isOpen}">${list.length > 1 ? `${list.length} variants` : "Details"}<i class="chev"></i></button></div>
     ${isOpen ? `<div class="detail">${list.map(c => variant(c, tasks, max, list.length === 1)).join("")}</div>` : ""}</div>`;
 }
@@ -374,6 +379,29 @@ function redraw() {
 let width = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== width && runs.length) { width = innerWidth; redraw(); } });
 document.addEventListener("toggle", e => { if (e.target.tagName === "DETAILS") allOpen = e.target.open; }, true);
+// When a side of head to head changes, its new values slide in from that side and
+// the checks follow. It waits until the table is on screen, as the compare
+// buttons can be far above it.
+let waiting;
+function slide(before) {
+  waiting?.disconnect();
+  const sides = [["A", 1, -16], ["B", 2, 16]].filter(([side]) => before[side] !== pick[side]);
+  const table = document.querySelector("#h2h .h2h");
+  if (!sides.length || !table || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  waiting = new IntersectionObserver(([seen], observer) => {
+    if (!seen.isIntersecting) return;
+    observer.disconnect();
+    const ease = "cubic-bezier(.2,.8,.2,1)";
+    for (const [, column, from] of sides)
+      table.querySelectorAll(`.duel > span:nth-child(${column + 1})`).forEach((el, i) => el.animate(
+        [{ opacity: 0, transform: `translateX(${from}px)` }, { opacity: 1, transform: "none" }],
+        { duration: 320, delay: i * 40, easing: ease, fill: "backwards" }));
+    table.querySelectorAll(".duel .win").forEach((el, i) => el.animate(
+      [{ opacity: 0 }, { opacity: 1 }], { pseudoElement: "::before", duration: 200, delay: 260 + i * 40, fill: "backwards" }));
+  }, { threshold: .4 });
+  waiting.observe(table);
+}
+
 // Slides the values between the model line and its first variant, and moves what
 // is below out of the way. Without view transitions it just opens.
 function unfold(key) {
@@ -394,7 +422,7 @@ function unfold(key) {
   document.startViewTransition(() => { untag(); flip(); untag = tag(); }).finished.finally(() => untag());
 }
 document.addEventListener("click", e => {
-  const d = e.target.closest("button")?.dataset;
+  const d = e.target.closest("button")?.dataset, before = { ...pick };
   if (!d) return;
   if (d.jump) return document.getElementById(d.jump).scrollIntoView({ behavior: "smooth" });
   if (d.mode) mode = d.mode;
@@ -404,10 +432,12 @@ document.addEventListener("click", e => {
   if (d.open) return unfold(d.open);
   if (d.pick) { const other = d.pick === "A" ? "B" : "A"; if (pick[other] === d.id) pick[other] = pick[d.pick]; pick[d.pick] = d.id; }
   redraw();
+  if (d.pick) slide(before);
 });
 document.addEventListener("change", e => {
   const side = e.target.dataset.side;
-  if (side) { pick[side] = e.target.value; redraw(); }
+  const before = { ...pick };
+  if (side) { pick[side] = e.target.value; redraw(); slide(before); }
 });
 const showTip = e => {
   const tip = document.getElementById("tip"), target = e.target.closest?.("[data-tip]");
