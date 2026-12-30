@@ -112,7 +112,7 @@ const group = (a, f) => a.reduce((m, x) => ((m[f(x)] ??= []).push(x), m), {});
 const num = (v, d = 0, u = "") => v === null ? "–" : v.toFixed(d) + u;
 const money = c => c.local ? "local" : "$" + num(c.cost, 4);
 const LEVELS = ["easy", "medium", "hard"], cap = l => l[0].toUpperCase() + l.slice(1);
-let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false, view = "compact", allOpen = false, shape = "table";
+let runs = [], mode = "Rust", pick = { A: null, B: null }, axis = "secs", expanded = false, view = "compact", allOpen = false, shape = "spider";
 const picks = {};
 const open = new Set();
 const TOP = 10;
@@ -486,11 +486,11 @@ function render() {
   const views = `<span class="seg">${[["compact", "Best per model"], ["all", "All configurations"]].map(([v, l]) => `<button data-view="${v}" aria-pressed="${view === v}">${l}</button>`).join("")}</span>`;
   document.getElementById("main").innerHTML = !all.length ? about + `<p class="dim">No scored runs yet.</p>` + table() :
     `${about}<h2 class="sr">Leaderboard</h2><div class="views">${views}</div>${board(all, tasks)}
-     <div class="duo"><section id="h2h"><h2>Head to head</h2><p class="sub">${shape === "spider" ? "The better value is at the edge of each axis, so further out is better." : "A check marks the better value."}</p><span class="seg">${[["table", "Table"], ["spider", "Spider"]].map(([v, l]) => `<button data-shape="${v}" aria-pressed="${shape === v}">${l}</button>`).join("")}</span>${versus(all, tasks)}</section>
+     <div class="duo"><section id="h2h"><h2>Head to head</h2><p class="sub">${shape === "spider" ? "The better value is at the edge of each axis, so further out is better." : "A check marks the better value."}</p><span class="seg">${[["spider", "Spider"], ["table", "Table"]].map(([v, l]) => `<button data-shape="${v}" aria-pressed="${shape === v}">${l}</button>`).join("")}</span>${versus(all, tasks)}</section>
      <section><h2>Speed and value</h2><p class="sub">Pass rate against what a run takes.</p>${map(all)}</section>
      <section><h2>Where they break</h2><p class="sub">Numbers are runs passed out of runs, shown where not every run passed.</p>${heat(all, tasks)}</section></div>${table()}`;
   for (const el of document.querySelectorAll("#main .term, #main .help")) el.tabIndex = 0;
-  const state = new URLSearchParams({ tab: mode, view, a: pick.A ?? "", b: pick.B ?? "", ...(shape === "spider" && { shape }) });
+  const state = new URLSearchParams({ tab: mode, view, a: pick.A ?? "", b: pick.B ?? "", ...(shape === "table" && { shape }) });
   history.replaceState(null, "", "#" + state);
   burst();
   morph();
@@ -588,7 +588,7 @@ fetch("data/runs.json", { cache: "no-cache" }).then(r => r.json()).then(data => 
   const state = new URLSearchParams(location.hash.slice(1));
   if (MODES.includes(state.get("tab"))) mode = state.get("tab");
   if (state.get("view") === "all") view = "all";
-  if (state.get("shape") === "spider") shape = "spider";
+  if (state.get("shape") === "table") shape = "table";
   picks[mode] = { A: state.get("a"), B: state.get("b") };
   document.getElementById("tiles").textContent += ` ${runs.length} runs, latest ${runs.map(r => r.started_at).sort().at(-1)?.slice(0, 10) ?? "–"}.`;
   render();
