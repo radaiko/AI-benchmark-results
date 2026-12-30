@@ -14,7 +14,7 @@
 body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{padding:0 clamp(16px,3vw,48px) 64px}
 .duo{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
-@media (min-width:1500px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section{display:flex;flex-direction:column}.duo>section>.box{flex:1}.duo>section:last-child{grid-column:1/-1}}
+@media (min-width:1500px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.duo>section{display:flex;flex-direction:column}.duo>section>.box:not(.chart){flex:1}.duo>section:last-child{grid-column:1/-1}}
 @media (min-width:2400px){.duo{grid-template-columns:repeat(3,minmax(0,1fr))}.duo>section:last-child{grid-column:auto}}
 header{background:radial-gradient(900px 340px at 12% -10%,#338ced66,transparent 70%),radial-gradient(800px 320px at 88% 0,#8b5cf655,transparent 70%),radial-gradient(600px 260px at 55% 110%,#e7662433,transparent 70%);padding:48px 0 24px}
 h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin:0 0 8px;letter-spacing:-.03em;font-weight:850}
@@ -164,22 +164,33 @@ function map(all) {
   const W = Math.max(640, Math.round((inner - 24 * (cols - 1)) / cols - 38)), H = innerWidth >= 1500 ? 530 : 420, L = 56, R = 24, T = 24, Bm = 46;
   const max = Math.max(...list.map(c => c[axis]), 1e-9) * 1.1;
   const x = v => L + (W - L - R) * v / max, y = v => T + (H - T - Bm) * (1 - v / 100);
-  const used = [];
-  const points = list.map(c => {
+  // A label goes beside its own point, in the first spot that covers no point and no other label.
+  // If it has to move further away, a line leads back to the point.
+  const at = list.map(c => ({ c, px: x(c[axis]), py: y(c.pass) }));
+  const taken = at.map(p => [p.px - 10, p.py - 10, p.px + 10, p.py + 10]);
+  const free = b => b[0] >= L && b[2] <= W && b[1] >= 2 && b[3] <= H - Bm &&
+    !taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1]);
+  const points = at.map(({ c, px, py }) => {
     const col = pick.A === c.id ? "var(--a)" : pick.B === c.id ? "var(--b)" : "var(--other)";
-    const px = x(c[axis]), py = y(c.pass), end = px > W * .65;
-    let ly = py - 12;
-    while (used.some(u => Math.abs(u.y - ly) < 15 && Math.abs(u.x - px) < 240)) ly += 16;
-    used.push({ x: px, y: ly });
+    const effort = c.effort === "default" ? "" : c.effort;
+    const name = effort && c.model.endsWith("-" + effort) ? c.model.slice(0, -effort.length - 1) : c.model;
+    const label = [name, c.harness, effort].filter(Boolean).join(" · ");
+    const w = label.length * 6.7;
+    const spots = [0, 18, -18, 36, -36, 54, -54, 72, -72, 90].flatMap(dy => [
+      { dy, tx: px + 14, anchor: "start", box: [px + 12, py + dy - 8, px + 14 + w, py + dy + 8] },
+      { dy, tx: px - 14, anchor: "end", box: [px - 14 - w, py + dy - 8, px - 12, py + dy + 8] }]);
+    const spot = spots.find(o => free(o.box)) || spots[px > W / 2 ? 1 : 0];
+    taken.push(spot.box);
+    const lead = spot.dy ? `<path d="M${px} ${py}L${spot.tx} ${py + spot.dy}" stroke="var(--dim)" opacity=".5" fill="none"/>` : "";
     const shape = c.harness === "one-shot" ? `<path d="M${px} ${py - 9}l9 9-9 9-9-9z"` : `<circle cx="${px}" cy="${py}" r="8"`;
     const tip = `${title(c)}\n${num(c.pass, 0, "%")} passed · ${num(c.secs, 0, " s")} · ${money(c)}`;
-    return `<g data-tip="${esc(tip)}" opacity="${c.full ? 1 : .55}"><circle cx="${px}" cy="${py}" r="18" fill="transparent"/>${shape} fill="${col}" stroke="var(--card)" stroke-width="2"/>
-      <text x="${px + (end ? -12 : 12)}" y="${ly}" text-anchor="${end ? "end" : "start"}">${esc(c.model)} · ${esc(c.harness)}</text></g>`;
+    return `<g data-tip="${esc(tip)}" opacity="${c.full ? 1 : .55}">${lead}<circle cx="${px}" cy="${py}" r="18" fill="transparent"/>${shape} fill="${col}" stroke="var(--card)" stroke-width="2"/>
+      <text x="${spot.tx}" y="${py + spot.dy + 4}" text-anchor="${spot.anchor}">${esc(label)}</text></g>`;
   }).join("");
   const grid = [0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("") +
     [0, .25, .5, .75, 1].map(f => `<text x="${x(max * f)}" y="${H - 24}" text-anchor="middle">${axis === "secs" ? (max * f).toFixed(0) + " s" : "$" + (max * f).toFixed(4)}</text>`).join("");
-  return `<div class="box"><button data-axis="secs" aria-pressed="${axis === "secs"}">vs time</button> <button data-axis="cost" aria-pressed="${axis === "cost"}">vs cost</button>
-    <span class="dim">&nbsp;Up and left is better. ◆ one-shot · ● agent harness · faded = partial${axis === "cost" ? " · local models are left out" : ""}</span>
+  return `<div class="box chart"><button data-axis="secs" aria-pressed="${axis === "secs"}">vs time</button> <button data-axis="cost" aria-pressed="${axis === "cost"}">vs cost</button>
+    <span class="dim">&nbsp;Up and left is better. ◆ one-shot · ● agent harness · faded = partial · blue and orange are the two compared${axis === "cost" ? " · local models are left out" : ""}</span>
     <div class="scroll"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass rate against ${axis === "secs" ? "time" : "cost"} per run">${grid}${points}<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">${axis === "secs" ? "time" : "API cost"} per run</text></svg></div></div>`;
 }
 
