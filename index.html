@@ -116,17 +116,19 @@ const TOP = 10;
 // Averages are per task first, so a task with more trials does not weigh more.
 function configs(list, tasks) {
   return Object.entries(group(list, r => `${r.model}|${r.harness}|${r.reasoning_effort || "default"}`)).map(([id, l]) => {
-    const by = group(l, r => r.task), per = Object.values(by);
+    // The latest period with 3 runs of every task; all runs while there is none.
+    const used = periods(l).reverse().find(p => tasks.every(t => p.list.filter(r => r.task === t).length >= 3))?.list ?? l;
+    const by = group(used, r => r.task), per = Object.values(by);
     const over = f => mean(per.map(t => mean(t.map(f).filter(v => v !== null))).filter(v => v !== null));
     const [model, harness, effort] = id.split("|");
     // Not repeated as a pill when it is already the name.
     const knownAs = l[0].known_as === NAMES[base({ model, effort })] ? null : l[0].known_as;
-    return { id, model, harness, effort, knownAs, by, list: l, local: l[0].kind === "local",
-      passed: l.filter(r => r.status === "passed").length,
+    return { id, model, harness, effort, knownAs, by, list: l, used, local: l[0].kind === "local",
+      passed: used.filter(r => r.status === "passed").length,
       pass: over(r => r.status === "passed" ? 100 : 0), tests: over(r => 100 * r.tests_passed / r.tests_total),
       levels: LEVELS.map(v => mean(per.filter(t => t[0].level === v).map(t => mean(t.map(r => r.status === "passed" ? 100 : 0))))),
       score: over(r => r.status === "passed" ? 100 - 10 * Math.min(1, Math.max(0, r.requests - 1) / 79) : 0),
-      requests: over(r => r.requests), output: Math.max(...l.map(r => r.limit_output)), context: Math.max(...l.map(r => r.context_window)),
+      requests: over(r => r.requests), output: Math.max(...used.map(r => r.limit_output)), context: Math.max(...used.map(r => r.context_window)),
       quality: over(r => r.quality), cost: over(r => r.cost_usd), secs: over(r => r.wall_secs),
       full: tasks.every(t => (by[t]?.length ?? 0) >= 3) };
   }).sort((a, b) => b.full - a.full || b.score - a.score || b.tests - a.tests || a.secs - b.secs);
@@ -155,7 +157,7 @@ const QUALITY = {
 const TIPS = {
   "Pass rate": "Share of runs that passed every test. Each task counts the same, however often it was run. Higher is better.",
   "Run on": "The days these runs were started.",
-  "Over time": "Pass rate of each period the configuration was run in. The figures above average all of them.",
+  "Over time": "Pass rate of each period the configuration was run in. The figures above and the rank use the latest period with 3 runs of every task.",
   Model: "The exact model that answered, and its quantization.",
   Range: "Lowest to highest pass rate across all variants of this model, including unfinished ones.",
   Score: "A passed run scores 100, minus up to 10 the more of its 80 requests it used. A failed run scores 0. Averaged over the tasks. Sets the rank. Higher is better.",
@@ -262,7 +264,7 @@ function board(all, tasks) {
   const legend = `<span><span class="marks"><i></i></span> every run passed &nbsp; <span class="marks"><i class="some"></i></span> some &nbsp; <span class="marks"><i class="zero"></i></span> none</span>`;
   return `<div class="board">${head}${shown.join("")}</div>${more}
     <p class="under">${legend}${A && B ? `<button class="link" data-jump="h2h">Jump to head to head</button>` : ""}</p>
-    <p class="sub">Ranked by ${term("score", "Score")}: a passed run counts 100, less up to 10 for extra model requests. Ranking needs 3 runs of every task.${agent}</p>`;
+    <p class="sub">Ranked by ${term("score", "Score")}: a passed run counts 100, less up to 10 for extra model requests. Ranking needs 3 runs of every task, and a later rerun that has them replaces the earlier figures.${agent}</p>`;
 }
 
 // The better of two values is bold.
@@ -277,7 +279,7 @@ function versus(all, tasks) {
   const options = id => all.map(c => `<option value="${esc(c.id)}" ${c.id === id ? "selected" : ""}>${esc(short(c, all))}</option>`).join("");
   // Only tasks that both have run, so the totals are like for like.
   const shared = tasks.filter(t => A.by[t] && B.by[t]);
-  const [a, b] = [A, B].map(c => configs(c.list.filter(r => shared.includes(r.task)), shared)[0]);
+  const [a, b] = [A, B].map(c => configs(c.used.filter(r => shared.includes(r.task)), shared)[0]);
   const rows = !shared.length ? [] : [
     ["Pass rate", "pass", v => num(v, 0, "%"), "Pass rate"], ["Score", "score", v => num(v, 1), "Score"],
     ["Requests", "requests", v => num(v, 1), "Requests", true], ["Tests passed", "tests", v => num(v, 0, "%"), "Tests"],
