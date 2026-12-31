@@ -147,8 +147,9 @@ const NAMES = {
   "qwen4-35b-a3b-unbound-nvfp4": "Qwen4 35B Unbound",
 };
 const nameOf = c => NAMES[base(c)] ?? base(c);
-const short = (c, all) => [nameOf(c), ...(new Set(all.map(x => x.harness)).size > 1 ? [c.harness] : []), c.effort].join(" · ");
-const title = c => `${nameOf(c)}${c.knownAs ? ` (${c.knownAs})` : ""} · ${c.harness} · ${c.effort}`;
+const harnessName = h => h === "claude" ? "Claude Code" : h;
+const short = (c, all) => [nameOf(c), ...(new Set(all.map(x => x.harness)).size > 1 ? [harnessName(c.harness)] : []), c.effort].join(" · ");
+const title = c => `${nameOf(c)}${c.knownAs ? ` (${c.knownAs})` : ""} · ${harnessName(c.harness)} · ${c.effort}`;
 
 const HARNESS = {
   pi: "A coding agent. The model can read and edit files and run commands such as cargo over many turns, so it can test and fix its own work. There is no network or browser, with limits of 80 requests and 30 minutes per run.",
@@ -239,12 +240,12 @@ function variant(c, tasks, max, own) {
   const stats = `<dl class="stats">${stat("Requests", num(c.requests, 1))}${c.levels.map((v, i) => stat(cap(LEVELS[i]), num(v, 0, "%"))).join("")}${stat("Tests", num(c.tests, 0, "%"))}${stat("Quality", num(c.quality, 0))}${size("Context", CONTEXT, c.context)}${size("Max reply", OUTPUT, c.output)}${facts(c, tasks, stat)}</dl>`;
   const foot = `<div class="foot">${stats}${compare}</div>`;
   if (own) return `<div class="variant">${foot}</div>`;
-  return `<div class="variant"><div class="line"><span></span><div class="who"><span class="name">effort ${esc(c.effort)}</span>${c.full ? "" : `<span class="note">${help("partial")}</span>`}</div>
+  return `<div class="variant"><div class="line"><span></span><div class="who"><span class="name">${esc(harnessName(c.harness))} · effort ${esc(c.effort)}</span>${c.full ? "" : `<span class="note">${help("partial")}</span>`}</div>
     ${marks(c, tasks)}${numbers(c, max)}<span></span></div>${foot}</div>`;
 }
 function entry(key, list, rank, tasks, max) {
-  const best = list[0], isOpen = open.has(key);
-  const note = [...(view === "compact" && list.length > 1 ? [`best of ${list.length}: effort ${best.effort}`] : [`effort ${best.effort}`]),
+  const best = list[0], isOpen = open.has(key), variantLabel = `${harnessName(best.harness)} · effort ${best.effort}`;
+  const note = [...(view === "compact" && list.length > 1 ? [`best of ${list.length}: ${variantLabel}`] : [variantLabel]),
     ...(best.knownAs ? [best.knownAs] : []), ...(best.local ? ["local"] : []), ...(best.full ? [] : ["partial"])];
   const folded = isOpen && list.length > 1;
   return `<div class="entry${folded ? " folded" : ""}" data-key="${esc(key)}"><div class="line"><b class="pos">${rank}</b><div class="who"><span class="name" title="${esc(base(best))}">${esc(nameOf(best))}</span><span class="note">${note.map(help).join(" · ")}</span></div>
