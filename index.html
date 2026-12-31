@@ -152,6 +152,7 @@ const title = c => `${nameOf(c)}${c.knownAs ? ` (${c.knownAs})` : ""} · ${c.har
 
 const HARNESS = {
   pi: "A coding agent. The model can read and edit files and run commands such as cargo over many turns, so it can test and fix its own work. There is no network or browser, with limits of 80 requests and 30 minutes per run.",
+  claude: "Claude Code's own CLI agent in the same sandbox: its own prompt, tools and loop, with the same limits of 80 requests and 30 minutes per run.",
 };
 
 const QUALITY = {
