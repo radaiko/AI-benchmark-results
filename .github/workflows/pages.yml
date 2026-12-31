@@ -26,5 +26,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      # The artifact API can briefly report 0 artifacts right after upload.
+      - run: sleep 10
       - id: deployment
         uses: actions/deploy-pages@v4
